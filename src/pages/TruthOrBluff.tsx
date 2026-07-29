@@ -98,11 +98,6 @@ const TruthOrBluff: React.FC = () => {
 
   const handleVizClose = () => {
     setVisualization(null);
-    if (currentTruthBluffIndex < truthBluffQuestions.length - 1) {
-      nextTruthBluff();
-    } else {
-      setPhase('mission-accomplished');
-    }
   };
 
   const goNext = () => {

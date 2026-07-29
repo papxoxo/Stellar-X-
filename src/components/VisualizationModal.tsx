@@ -5,6 +5,7 @@ import type { VisualizationKey } from '../data/curriculum';
 import { audio } from '../utils/audio';
 import { SplineScene } from './SplineScene';
 import { getSplineSceneConfig } from '../utils/splineRegistry';
+import StellarVoyageEngine from '../engine/StellarVoyageEngine';
 
 interface Props {
   vizKey: VisualizationKey;
@@ -582,10 +583,9 @@ const createISSOrbitsSequence = (): VizRenderer => {
     const W = canvas.width, H = canvas.height;
     const cycleT = (t % 30000); // 30-second full educational cycle
 
-    // ── 1. FIXED SUN (Right Side - Volumetric Corona & Solar Flares) ──
-    const sunX = W * 0.86, sunY = H * 0.48;
+    // ── 1. FIXED SUN LIGHT SOURCE (Right side) ──
+    const sunX = W * 0.9, sunY = H * 0.5, sunR = 80;
     const isSunActive = interaction.activeObject === 'sun';
-    const sunR = isSunActive ? 58 : 50;
 
     // Deep Space Background with Dynamic Sunlight Scattering
     const bg = ctx.createLinearGradient(0, 0, W, H);
@@ -607,67 +607,79 @@ const createISSOrbitsSequence = (): VizRenderer => {
     }
 
     // Solar Corona Volumetric Glow
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, isSunActive ? 190 : 150);
-    sunGlow.addColorStop(0, '#fff5b4');
-    sunGlow.addColorStop(0.3, 'rgba(255, 204, 0, 0.6)');
-    sunGlow.addColorStop(0.7, 'rgba(249, 115, 22, 0.25)');
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, sunR * 2.5);
+    sunGlow.addColorStop(0, '#ffffff');
+    sunGlow.addColorStop(0.3, 'rgba(255, 255, 255, 0.9)');
+    sunGlow.addColorStop(0.6, 'rgba(255, 235, 180, 0.3)');
     sunGlow.addColorStop(1, 'transparent');
     ctx.fillStyle = sunGlow;
-    ctx.fillRect(0, 0, W, H);
-
-    // Sun Core
-    ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, sunR * 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // ── 2. REALISTIC ROTATING EARTH & DAY/NIGHT BOUNDARY ──
-    const eX = W * 0.38, eY = H * 0.5;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, isSunActive ? sunR + 10 : sunR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ── 2. REALISTIC ROTATING EARTH & EARTH'S SHADOW CONE ──
+    const eX = W * 0.4, eY = H * 0.5;
     const isEarthActive = interaction.activeObject === 'earth';
-    const eRadius = isEarthActive ? 125 : 115;
+    const eRadius = isEarthActive ? 120 : 110;
 
-    // Earth Rotation Angle
-    const earthRot = t * 0.0004;
+    // Slow Earth Rotation (slower than ISS orbit)
+    const earthRot = t * 0.0002;
 
-    // Day Side (Light facing Sun on Right) vs Night Side (Shadow on Left)
+    // Shadow Cone extending away from Sun (to the left)
+    const isShadowActive = interaction.activeObject === 'shadow';
+    ctx.fillStyle = isShadowActive ? 'rgba(0, 0, 0, 0.65)' : 'rgba(0, 0, 0, 0.45)';
+    ctx.beginPath();
+    ctx.moveTo(eX, eY - eRadius);
+    ctx.lineTo(0, eY - eRadius * 1.8);
+    ctx.lineTo(0, eY + eRadius * 1.8);
+    ctx.lineTo(eX, eY + eRadius);
+    ctx.closePath();
+    ctx.fill();
+
+    // Day Side (facing Sun on Right) vs Night Side (Shadow on Left)
     const earthDayGrad = ctx.createLinearGradient(eX - eRadius, eY, eX + eRadius, eY);
-    earthDayGrad.addColorStop(0, '#010915'); // Night side
-    earthDayGrad.addColorStop(0.45, '#0c4a6e'); // Terminator line transition
+    earthDayGrad.addColorStop(0, '#020617'); // Night side (city lights)
+    earthDayGrad.addColorStop(0.4, '#0c4a6e'); // Terminator line transition
     earthDayGrad.addColorStop(0.8, '#38bdf8'); // Day side
-    earthDayGrad.addColorStop(1, '#7dd3fc');
+    earthDayGrad.addColorStop(1, '#93c5fd');
     ctx.fillStyle = earthDayGrad;
     ctx.beginPath();
     ctx.arc(eX, eY, eRadius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Continents & Moving Clouds Layer (Simulated rotation)
-    ctx.fillStyle = 'rgba(34, 197, 94, 0.4)'; // Green continents
+    // Continents & Moving Clouds Layer (Simulated slow rotation)
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.4)';
     for (let i = 0; i < 4; i++) {
       const cAngle = earthRot + i * 1.57;
-      const cx = eX + Math.cos(cAngle) * (eRadius * 0.6);
+      const cx = eX + Math.cos(cAngle) * (eRadius * 0.65);
       const cy = eY + Math.sin(cAngle * 0.8) * (eRadius * 0.5);
-      if (cx > eX - eRadius * 0.8 && cx < eX + eRadius * 0.8) {
+      if (cx > eX - eRadius * 0.85 && cx < eX + eRadius * 0.85) {
         ctx.beginPath();
-        ctx.arc(cx, cy, 25, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 22, 0, Math.PI * 2);
         ctx.fill();
       }
     }
 
     // Atmosphere Blue Glow Rim
-    const atmoGlow = ctx.createRadialGradient(eX, eY, eRadius - 5, eX, eY, eRadius + 20);
-    atmoGlow.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+    const atmoGlow = ctx.createRadialGradient(eX, eY, eRadius - 5, eX, eY, eRadius + 18);
+    atmoGlow.addColorStop(0, 'rgba(56, 189, 248, 0.45)');
     atmoGlow.addColorStop(1, 'transparent');
     ctx.fillStyle = atmoGlow;
     ctx.beginPath();
-    ctx.arc(eX, eY, eRadius + 20, 0, Math.PI * 2);
+    ctx.arc(eX, eY, eRadius + 18, 0, Math.PI * 2);
     ctx.fill();
 
     // ── 3. INCLINED ORBITAL PATH & TRAIL (51.6° Inclination) ──
-    const orbitRX = 185, orbitRY = 80;
-    const inclAngle = -Math.PI * 0.22; // 51.6° Inclination visual
-    const isOrbitActive = interaction.activeObject === 'shadow';
+    const orbitRX = 180, orbitRY = 75;
+    const inclAngle = -Math.PI * 0.22; // ~51.6° Inclination visual
+    const isOrbitActive = interaction.activeObject === 'shadow' || interaction.activeObject === 'orbit';
 
-    ctx.strokeStyle = isOrbitActive ? 'rgba(0, 212, 255, 0.85)' : 'rgba(0, 212, 255, 0.4)';
+    ctx.strokeStyle = isOrbitActive ? 'rgba(0, 212, 255, 0.9)' : 'rgba(0, 212, 255, 0.45)';
     ctx.lineWidth = isOrbitActive ? 3 : 1.8;
     ctx.setLineDash([6, 6]);
     ctx.beginPath();
@@ -676,8 +688,7 @@ const createISSOrbitsSequence = (): VizRenderer => {
     ctx.setLineDash([]);
 
     // ── 4. SPEED PROGRESSION & ACCELERATED COUNT UP TO 16 ORBITS ──
-    // Orbits 1-2 in normal speed, then accelerated to reach 16
-    const speedMult = cycleT < 8000 ? 0.002 : cycleT < 22000 ? 0.006 : 0.002;
+    const speedMult = cycleT < 8000 ? 0.002 : cycleT < 20000 ? 0.007 : 0.002;
     const angle = (t * speedMult) % (Math.PI * 2);
 
     if (angle < lastAngle) {
@@ -691,10 +702,10 @@ const createISSOrbitsSequence = (): VizRenderer => {
     const issX = eX + unrotX * Math.cos(inclAngle) - unrotY * Math.sin(inclAngle);
     const issY = eY + unrotX * Math.sin(inclAngle) + unrotY * Math.cos(inclAngle);
 
-    // Determine if ISS is in Earth's Shadow (Night side on left)
-    const inShadow = issX < eX - 20;
+    // Determine if ISS is in Earth's Shadow Cone (Night side on left)
+    const inShadow = issX < eX - 15;
 
-    // ── 5. RECOGNIZABLE ISS MODEL WITH SOLAR PANELS ──
+    // ── 5. RECOGNIZABLE ISS MODEL WITH SOLAR PANELS & LABEL ──
     const isISSActive = interaction.activeObject === 'iss';
     const issSize = isISSActive ? 14 : 10;
 
@@ -709,16 +720,22 @@ const createISSOrbitsSequence = (): VizRenderer => {
     ctx.arc(issX, issY, issSize * 0.7, 0, Math.PI * 2);
     ctx.fill();
 
-    // Metallic Rim Lighting
+    // Metallic Rim / Lighting
     ctx.strokeStyle = inShadow ? '#00d4ff' : '#facc15';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // ── 6. DYNAMIC SUNRISE & SUNSET HUD NOTIFICATION ──
+    // ISS Tag Label
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = '9px Orbitron, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🛰️ ISS', issX, issY - 12);
+
+    // ── 6. DYNAMIC SUNRISE & SUNSET COUNTER HUD NOTIFICATION ──
     const currentTally = Math.max(1, Math.min(16, orbitCount === 0 ? 1 : orbitCount));
 
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    roundRect(ctx, W - 240, 20, 220, 110, 14);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+    roundRect(ctx, W - 250, 20, 230, 115, 14);
     ctx.fill();
     ctx.strokeStyle = 'rgba(0, 212, 255, 0.4)';
     ctx.stroke();
@@ -726,29 +743,31 @@ const createISSOrbitsSequence = (): VizRenderer => {
     ctx.fillStyle = '#00d4ff';
     ctx.font = 'bold 11px Orbitron, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`🛰️ ISS ORBIT: ${currentTally} / 16 (Every 90m)`, W - 130, 42);
+    ctx.fillText(`🛰️ ORBIT: ${currentTally} / 16 (~90 min)`, W - 135, 42);
 
     ctx.fillStyle = inShadow ? '#f97316' : '#eab308';
-    ctx.font = 'bold 13px Orbitron, sans-serif';
-    ctx.fillText(inShadow ? `🌇 SUNSET #${currentTally} (In Shadow)` : `🌅 SUNRISE #${currentTally} (In Sunlight)`, W - 130, 70);
+    ctx.font = 'bold 12px Orbitron, sans-serif';
+    ctx.fillText(inShadow ? `🌇 Sunset #${currentTally}` : `🌄 Sunrise #${currentTally}`, W - 135, 68);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.font = '10px Inter, sans-serif';
-    ctx.fillText(inShadow ? 'Earth blocks direct sunlight' : 'ISS exits Earth shadow into sunlight', W - 130, 95);
+    ctx.fillText(`Sunrises: ${currentTally} | Sunsets: ${currentTally}`, W - 135, 92);
+    ctx.fillText(inShadow ? 'Entering Earth shadow' : 'Exiting shadow into sunlight', W - 135, 108);
 
     // ── 7. ENDING SUMMARY SEQUENCE (Orbits ~16) ──
-    if (cycleT > 24000) {
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-      roundRect(ctx, W * 0.08, H - 75, W * 0.84, 55, 14);
+    if (cycleT > 22000) {
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+      roundRect(ctx, W * 0.05, H - 80, W * 0.9, 60, 14);
       ctx.fill();
       ctx.strokeStyle = '#00d4ff';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 12px Orbitron, sans-serif';
+      ctx.font = 'bold 11px Orbitron, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('✨ "The ISS orbits Earth every 90 minutes. Astronauts experience 16 sunrises and 16 sunsets every 24 hours!"', W * 0.5, H - 42);
+      ctx.fillText('✨ AIRA: "The ISS completes one orbit around Earth approximately every 90 minutes. During each orbit,', W * 0.5, H - 52);
+      ctx.fillText('it enters Earth\'s shadow and returns to sunlight, creating ~16 sunrises & sunsets in 24 hours!"', W * 0.5, H - 34);
     }
   };
 };
@@ -4098,6 +4117,10 @@ const VIZ_INFO: Record<VisualizationKey, { title: string; desc: string; question
 // ============================================================
 
 const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
+  if (vizKey === 'iss-orbit') {
+    return <StellarVoyageEngine vizKey={vizKey} onClose={onClose} airaText={airaText} />;
+  }
+
   const [isPlaying, setIsPlaying] = useState(true);
   const [activeHotspot, setActiveHotspot] = useState<HotspotInfo | null>(null);
   const [showLearnMoreOverlay, setShowLearnMoreOverlay] = useState(false);
@@ -4110,6 +4133,14 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
   const vizInfo = VIZ_INFO[vizKey] || { title: vizKey, desc: '', question: '' };
   const hotspots = HOTSPOTS[vizKey] || [];
 
+  const localTRef = useRef<number>(0);
+
+  const isPlayingRef = useRef<boolean>(isPlaying);
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
   // ALWAYS RE-CREATE RENDERER INSTANCE ON VIZKEY CHANGE
   useEffect(() => {
     rendererRef.current = VIZ_FACTORY[vizKey] ? VIZ_FACTORY[vizKey]() : null;
@@ -4117,6 +4148,7 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
     interactionRef.current.activeObject = null;
     setShowLearnMoreOverlay(false);
     setIsPlaying(true);
+    localTRef.current = 0;
   }, [vizKey]);
 
   // Handle direct click on 3D Canvas objects
@@ -4158,6 +4190,7 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
     rendererRef.current = VIZ_FACTORY[vizKey] ? VIZ_FACTORY[vizKey]() : null;
     setActiveHotspot(null);
     interactionRef.current.activeObject = null;
+    localTRef.current = 0;
     setIsPlaying(true);
   };
 
@@ -4177,12 +4210,11 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
     resize();
     window.addEventListener('resize', resize);
 
-    let localT = 0;
     const loop = () => {
-      if (isPlaying) localT += 16;
+      if (isPlayingRef.current) localTRef.current += 16;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (rendererRef.current) {
-        rendererRef.current(ctx, canvas, localT, interactionRef.current);
+        rendererRef.current(ctx, canvas, localTRef.current, interactionRef.current);
       }
       animRef.current = requestAnimationFrame(loop);
     };
@@ -4192,7 +4224,7 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
       window.removeEventListener('resize', resize);
       cancelAnimationFrame(animRef.current);
     };
-  }, [isPlaying, vizKey]);
+  }, [vizKey]);
 
   return (
     <AnimatePresence>
@@ -4320,10 +4352,9 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
             {airaText && (
               <motion.div
                 className={`absolute z-30 glass-strong rounded-2xl p-3.5 max-w-xs md:max-w-sm border border-cyan-500/50 shadow-[0_8px_32px_rgba(0,212,255,0.3)] bg-slate-950/90 backdrop-blur-md ${
-                  // Smart Placement System: Places card in least occupied region based on active vizKey
-                  vizKey === 'iss-orbit'
+                  (vizKey as string) === 'iss-orbit'
                     ? 'bottom-4 left-4' // Avoid top-right HUD counter & middle Earth/ISS
-                    : vizKey === 'sunlight-journey'
+                    : (vizKey as string) === 'sunlight-journey'
                     ? 'top-4 right-4'
                     : 'top-4 right-4'
                 }`}
