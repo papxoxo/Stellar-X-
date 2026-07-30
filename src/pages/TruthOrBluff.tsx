@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useGameStore } from '../store/gameStore';
-import StarFieldCanvas from '../components/StarFieldCanvas';
+import R3FQuizEnvironmentCanvas from '../graphics/environment/R3FQuizEnvironmentCanvas';
 import AIRAAssistant from '../components/AIRAAssistant';
 import MissionProgress from '../components/MissionProgress';
 import VisualizationModal from '../components/VisualizationModal';
@@ -70,12 +70,13 @@ const TruthOrBluff: React.FC = () => {
     setIsCorrect(correct);
     setShowResult(true);
 
+    recordTruthBluff(currentTruthBluffIndex, choice, correct);
+
     if (correct) {
       audio.correct();
       addXP(40); addCoins(8);
       incrementStreak();
       triggerConfetti();
-      recordTruthBluff(currentTruthBluffIndex, choice, correct);
       setAIRAMessage(`🎉 Brilliant, Cadet! ${question.funFact}`, 'celebrate');
       if (currentTruthBluffIndex === truthBluffQuestions.length - 1) {
         unlockBadge('Truth Seeker');
@@ -89,7 +90,7 @@ const TruthOrBluff: React.FC = () => {
       else { setShakeBluff(true); setTimeout(() => setShakeBluff(false), 600); }
       setAIRAMessage(`This was actually ${question.isTrue ? 'TRUTH' : 'BLUFF'}! Don't worry, Cadet — ${question.explanation}`, 'explain');
     }
-  }, [isLocked, question, currentTruthBluffIndex]);
+  }, [isLocked, question, currentTruthBluffIndex, recordTruthBluff, addXP, addCoins, incrementStreak, triggerConfetti, unlockBadge, resetStreak, setAIRAMessage]);
 
   const handleVisualize = () => {
     audio.click();
@@ -120,8 +121,8 @@ const TruthOrBluff: React.FC = () => {
   const canGoNext = answered !== undefined;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <StarFieldCanvas theme={question.background} />
+    <div className="relative min-h-screen overflow-hidden bg-slate-950">
+      <R3FQuizEnvironmentCanvas topic={question.topic} questionTitle={question.statement} />
       {showConfetti && <Confetti />}
 
       <MissionProgress current={currentTruthBluffIndex + 1} total={truthBluffQuestions.length} phase="truth-bluff" />
@@ -137,7 +138,9 @@ const TruthOrBluff: React.FC = () => {
         >
           <div className="glass rounded-full px-4 py-1.5 flex items-center gap-2">
             <span className="text-sm">⚡</span>
-            <span className="font-orbitron text-xs text-purple-400 uppercase tracking-wider">Truth or Bluff</span>
+            <span className="font-orbitron text-xs text-purple-400 uppercase tracking-wider">
+              Truth or Bluff {currentTruthBluffIndex + 1} / {truthBluffQuestions.length}
+            </span>
           </div>
           <div className="flex gap-1.5">
             {truthBluffQuestions.map((_, i) => (

@@ -10,13 +10,13 @@ const LandingPage: React.FC = () => {
   useEffect(() => {
     setTimeout(() => {
       setAIRAMessage(
-        "Welcome, Cadet! I'm AIRA, your AI space guide. Ready to explore the universe? Click Learning Mode to begin your Space Voyage! 🚀",
+        "Welcome, Cadet! I'm AIRA, your AI space guide. Ready to explore the universe? Click Begin Mission to start! 🚀",
         'greeting'
       );
-    }, 1500);
-  }, []);
+    }, 1200);
+  }, [setAIRAMessage]);
 
-  const handleLearningMode = () => {
+  const handleBeginMission = () => {
     setPhase('mission-library');
   };
 
@@ -43,7 +43,12 @@ const LandingPage: React.FC = () => {
             <a key={item} href="#" className="hover:text-white transition-colors font-inter">{item}</a>
           ))}
         </div>
-        <button className="btn-primary text-sm py-2 px-5">Begin Mission</button>
+        <button
+          onClick={handleBeginMission}
+          className="btn-primary text-sm py-2 px-5 font-orbitron font-bold flex items-center gap-2"
+        >
+          🚀 Begin Mission
+        </button>
       </motion.nav>
 
       {/* Main Hero Content */}
@@ -121,12 +126,12 @@ const LandingPage: React.FC = () => {
           transition={{ delay: 0.7, type: 'spring', stiffness: 200 }}
         >
           <motion.button
-            className="btn-primary flex items-center gap-3 text-base px-8 py-4"
+            className="btn-primary flex items-center gap-3 text-base px-8 py-4 font-orbitron font-bold"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={handleLearningMode}
+            onClick={handleBeginMission}
           >
-            🚀 Learning Mode
+            🚀 Begin Mission
           </motion.button>
           <motion.button
             className="flex items-center gap-3 glass px-8 py-4 rounded-xl text-slate-500 font-orbitron font-semibold text-base cursor-not-allowed"

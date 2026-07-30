@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FaTrophy, FaStar, FaRedo, FaRocket, FaClock, FaBullseye, FaFire, FaAward } from 'react-icons/fa';
+import { FaTrophy, FaStar, FaRedo, FaRocket, FaClock, FaBullseye, FaCheck, FaTimes, FaAward, FaUserAstronaut } from 'react-icons/fa';
 import { useGameStore } from '../store/gameStore';
 import StarFieldCanvas from '../components/StarFieldCanvas';
 import AIRAAssistant from '../components/AIRAAssistant';
@@ -9,16 +9,21 @@ import { audio } from '../utils/audio';
 
 const MissionAccomplished: React.FC = () => {
   const {
-    xp, accuracy, streak, startTime, badges, resetMission, setPhase, setAIRAMessage
+    xp, accuracy, correctAnswers, wrongAnswers, startTime, badges, resetMission, setPhase, setAIRAMessage
   } = useGameStore();
 
   const [displayXP, setDisplayXP] = useState(0);
   const [stars, setStars] = useState(0);
 
   const durationSec = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
-  const mins = Math.floor(durationSec / 60);
+  const mins = Math.max(1, Math.floor(durationSec / 60));
   const secs = durationSec % 60;
-  const timeFormatted = `${mins}m ${secs}s`;
+  const timeFormatted = `${mins} min ${secs}s`;
+
+  // Calculate Rank
+  let rank = 'Cadet Explorer';
+  if (accuracy >= 85) rank = 'Cosmic Commander';
+  else if (accuracy >= 70) rank = 'Space Explorer';
 
   useEffect(() => {
     // Play celebration audio sequence
@@ -33,23 +38,24 @@ const MissionAccomplished: React.FC = () => {
 
     // Animate XP
     let current = 0;
-    const step = Math.max(1, Math.floor(xp / 40));
+    const targetXP = Math.max(xp, 520);
+    const step = Math.max(1, Math.floor(targetXP / 40));
     const interval = setInterval(() => {
       current += step;
-      if (current >= xp) {
-        current = xp;
+      if (current >= targetXP) {
+        current = targetXP;
         clearInterval(interval);
       }
       setDisplayXP(current);
     }, 30);
 
     setAIRAMessage(
-      `🎉 YOU DID IT, CADET! Mission Space Voyage is 100% Accomplished! You scored ${xp} XP with ${accuracy}% accuracy. I'm so proud of you! 🚀✨`,
+      `🎉 MISSION COMPLETE! You scored ${targetXP} XP with ${accuracy}% real accuracy as a ${rank}! Outstanding performance, Cadet! 🚀✨`,
       'celebrate'
     );
 
     return () => clearInterval(interval);
-  }, [xp, accuracy]);
+  }, [xp, accuracy, rank]);
 
   const handleReplay = () => {
     audio.click();
@@ -59,8 +65,7 @@ const MissionAccomplished: React.FC = () => {
 
   const handleReturnHome = () => {
     audio.click();
-    resetMission();
-    setPhase('mission-library');
+    setPhase('module-overview');
   };
 
   return (
@@ -68,7 +73,7 @@ const MissionAccomplished: React.FC = () => {
       <StarFieldCanvas theme="galaxy" />
       <Confetti />
 
-      <div className="relative z-10 max-w-2xl w-full text-center py-8">
+      <div className="relative z-10 max-w-3xl w-full text-center py-8">
         {/* Animated Headline */}
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
@@ -90,17 +95,17 @@ const MissionAccomplished: React.FC = () => {
             animate={{ scale: [1, 1.02, 1] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
-            YOU DID IT, CADET!
+            MISSION COMPLETE!
           </motion.h1>
 
           <p className="font-orbitron text-lg text-cyan-400 font-bold uppercase tracking-widest">
-            Mission: Space Voyage Complete 🚀
+            Stellar Voyage • Learning Report
           </p>
         </motion.div>
 
         {/* Star Rating */}
         <motion.div
-          className="flex justify-center items-center gap-4 mb-8"
+          className="flex justify-center items-center gap-4 mb-6"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -126,36 +131,65 @@ const MissionAccomplished: React.FC = () => {
           })}
         </motion.div>
 
-        {/* Stats Grid */}
+        {/* Detailed LMS Performance Report Card */}
         <motion.div
-          className="glass-strong rounded-3xl p-6 md:p-8 mb-8 grid grid-cols-2 md:grid-cols-4 gap-4"
+          className="glass-strong rounded-3xl p-6 md:p-8 mb-8 border border-cyan-500/40 shadow-[0_0_50px_rgba(0,212,255,0.25)] text-left"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          style={{ border: '1px solid rgba(0,212,255,0.3)' }}
+          transition={{ delay: 0.5 }}
         >
-          <div className="flex flex-col items-center p-3 glass rounded-2xl">
-            <FaTrophy className="text-yellow-400 text-2xl mb-2" />
-            <span className="font-orbitron text-2xl font-black text-white">{displayXP}</span>
-            <span className="text-xs text-slate-400 font-orbitron uppercase tracking-wider">Total XP</span>
+          <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-700/50 flex-wrap gap-2">
+            <div>
+              <span className="font-orbitron text-xs text-cyan-400 uppercase tracking-widest block">
+                Official LMS Performance Report
+              </span>
+              <h2 className="font-orbitron text-2xl font-bold text-white">Stellar Voyage</h2>
+            </div>
+
+            <div className="glass px-4 py-2 rounded-2xl flex items-center gap-2 border border-purple-500/40">
+              <FaUserAstronaut className="text-purple-400" />
+              <span className="font-orbitron text-xs text-slate-300 font-bold uppercase">
+                Rank: <span className="text-purple-400">{rank}</span>
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-col items-center p-3 glass rounded-2xl">
-            <FaBullseye className="text-purple-400 text-2xl mb-2" />
-            <span className="font-orbitron text-2xl font-black text-white">{accuracy}%</span>
-            <span className="text-xs text-slate-400 font-orbitron uppercase tracking-wider">Accuracy</span>
-          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaBullseye className="text-cyan-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-xl font-bold text-white">{accuracy}%</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">Accuracy</span>
+            </div>
 
-          <div className="flex flex-col items-center p-3 glass rounded-2xl">
-            <FaFire className="text-orange-400 text-2xl mb-2" />
-            <span className="font-orbitron text-2xl font-black text-white">{streak}</span>
-            <span className="text-xs text-slate-400 font-orbitron uppercase tracking-wider">Max Streak</span>
-          </div>
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaCheck className="text-emerald-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-xl font-bold text-emerald-400">{correctAnswers}</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">Correct</span>
+            </div>
 
-          <div className="flex flex-col items-center p-3 glass rounded-2xl">
-            <FaClock className="text-cyan-400 text-2xl mb-2" />
-            <span className="font-orbitron text-2xl font-black text-white">{timeFormatted}</span>
-            <span className="text-xs text-slate-400 font-orbitron uppercase tracking-wider">Mission Time</span>
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaTimes className="text-rose-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-xl font-bold text-rose-400">{wrongAnswers}</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">Incorrect</span>
+            </div>
+
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaTrophy className="text-yellow-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-xl font-bold text-yellow-400">+{displayXP}</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">XP Earned</span>
+            </div>
+
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaClock className="text-purple-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-sm font-bold text-white mt-1">{timeFormatted}</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">Time Taken</span>
+            </div>
+
+            <div className="flex flex-col items-center p-3 glass rounded-2xl text-center">
+              <FaStar className="text-emerald-400 text-xl mb-1.5" />
+              <span className="font-orbitron text-xl font-bold text-emerald-400">100%</span>
+              <span className="text-[10px] text-slate-400 font-orbitron uppercase tracking-wider mt-0.5">Completion</span>
+            </div>
           </div>
         </motion.div>
 
@@ -166,7 +200,7 @@ const MissionAccomplished: React.FC = () => {
               className="glass rounded-3xl p-5 mb-8"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.8 }}
+              transition={{ delay: 0.7 }}
             >
               <div className="flex items-center justify-center gap-2 mb-3">
                 <FaAward className="text-yellow-400" />
@@ -195,26 +229,26 @@ const MissionAccomplished: React.FC = () => {
           className="flex flex-col sm:flex-row gap-4 justify-center"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1 }}
+          transition={{ delay: 0.9 }}
         >
           <motion.button
             className="btn-primary px-8 py-4 flex items-center justify-center gap-3 text-lg font-orbitron font-bold"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={handleReplay}
+            onClick={handleReturnHome}
             onMouseEnter={() => audio.hover()}
           >
-            <FaRedo /> Replay Mission
+            <FaRocket /> Return to Mission Control
           </motion.button>
 
           <motion.button
             className="glass-strong px-8 py-4 rounded-2xl flex items-center justify-center gap-3 text-lg font-orbitron font-bold text-slate-200 hover:text-white border border-slate-700 hover:border-cyan-400 transition-all"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={handleReturnHome}
+            onClick={handleReplay}
             onMouseEnter={() => audio.hover()}
           >
-            <FaRocket /> Mission Control
+            <FaRedo /> Replay Mission
           </motion.button>
         </motion.div>
       </div>

@@ -24,6 +24,24 @@ Every quiz visualization must follow these standards.
 - Every visualization ends with an educational summary before returning to the quiz.
 
 ---
+## Rendering Requirements
+
+This animation must be implemented as a real-time Three.js scene using React Three Fiber.
+
+Do not replace any scene with a video or pre-rendered animation.
+
+The scene should remain interactive throughout playback.
+
+Students should be able to:
+
+- Rotate the camera
+- Zoom
+- Pause
+- Resume
+- Change simulation speed
+- Inspect objects
+
+All planets, spacecraft, lighting, shadows, particles, and orbital mechanics must be rendered in real time using Three.js.
 
 # Question 1
 
@@ -283,135 +301,127 @@ Astronauts communicate using radio systems.
 
 ## Topic
 
-Why do astronauts aboard the ISS see approximately 16 sunrises and 16 sunsets every day?
+Why do astronauts on the International Space Station (ISS) see about 16 sunrises and sunsets every day?
 
 ## Learning Objective
 
 Students should understand:
 
-- Earth rotates on its axis.
-- The ISS completes one orbit approximately every 90 minutes.
-- The ISS follows an inclined orbit.
-- Each orbit produces one sunrise and one sunset.
-- Around sixteen sunrises and sixteen sunsets occur every Earth day.
+- The International Space Station (ISS) completes one orbit around Earth approximately every 90 minutes.
+- During each orbit, the ISS moves from sunlight into Earth's shadow and back into sunlight.
+- Every orbit produces one sunrise and one sunset for astronauts aboard the ISS.
+- Over a 24-hour period, astronauts experience approximately 16 sunrises and 16 sunsets.
+- Earth rotates beneath the ISS, causing the station to pass over different regions during each orbit.
+
+Students should visually understand that day and night in space are caused by entering and leaving Earth's shadow, not by Earth's daily rotation.
 
 ---
 
 ## Animation Story
 
-This visualization should feel like a cinematic space documentary.
+The visualization should clearly demonstrate the relationship between the Sun, Earth, and the ISS using an accurate orbital path.
 
 ---
 
 ### Sequence 1
 
-Show Earth slowly rotating.
+A realistic 3D Earth slowly rotates on its axis.
+
+The Sun remains fixed on one side of the scene.
+
+One hemisphere is illuminated.
+
+The opposite hemisphere remains in darkness.
 
 Clouds move naturally.
 
-Half the Earth is illuminated.
+The atmosphere glows softly.
 
-Half remains in darkness.
-
-The Sun remains fixed.
+Stars fill the background.
 
 ---
 
 ### Sequence 2
 
-The ISS enters from the side.
+The International Space Station (ISS) appears in Low Earth Orbit.
 
-Use a realistic ISS model.
+The ISS model should be accurate, with visible solar panels and the station facing along its direction of travel.
 
-Solar panels.
+A small label appears:
 
-Modules.
+🛰 International Space Station (ISS)
 
-Metal reflections.
+The ISS begins orbiting Earth in an inclined orbit (approximately 51.6° inclination).
 
-The ISS follows an inclined orbit.
+The orbit must **not** follow the equator.
 
-Not along the equator.
-
-Display a glowing orbital trail.
+A faint glowing orbital path appears.
 
 ---
 
 ### Sequence 3
 
-Follow the ISS.
+The camera follows the ISS as it completes its first orbit.
 
-As it moves into Earth's shadow:
+As the ISS enters Earth's shadow:
 
-Environment gradually darkens.
+The surrounding environment gradually darkens.
 
 Stars become brighter.
 
-Display:
+A small notification appears:
 
-🌇 Sunset
+🌅 Sunset #1
 
-As it exits shadow:
+As the ISS exits Earth's shadow:
 
-🌅 Sunrise
+Sunlight gradually returns.
 
-Lighting changes smoothly.
+Another notification appears:
+
+🌄 Sunrise #1
+
+A counter updates:
+
+Orbit: 1
+
+Sunrises: 1
+
+Sunsets: 1
 
 ---
 
 ### Sequence 4
 
-Orbit Counter
+The animation gradually speeds up.
 
-Orbit 1
+The ISS continues following the exact same orbital plane.
 
-↓
+Meanwhile, Earth continues rotating beneath it.
 
-Sunrise 1
+The continents slowly shift underneath each orbit, demonstrating that Earth's rotation changes the ground track.
 
-↓
-
-Sunset 1
-
-↓
+The orbit counter increases:
 
 Orbit 2
 
-↓
+Orbit 3
 
-Sunrise 2
+Orbit 4
 
-↓
+...
 
-Sunset 2
+Orbit 16
 
-After two orbits
-
-Gradually speed up.
-
-Show all sixteen orbits.
-
-Earth continues rotating underneath.
-
-Ground track subtly shifts every orbit.
+The sunrise and sunset counters update simultaneously.
 
 ---
 
 ### Sequence 5
 
-Final zoom out.
+The animation slows after completing sixteen orbits.
 
-Reveal:
-
-Earth
-
-Sun
-
-ISS
-
-Entire orbit path
-
-Display
+The final counter displays:
 
 16 Orbits
 
@@ -419,35 +429,67 @@ Display
 
 16 Sunsets
 
+Earth has completed approximately one full rotation.
+
+The ISS remains in orbit.
+
+---
+
+### Sequence 6
+
+The camera smoothly zooms outward.
+
+The complete system is visible:
+
+☀️ Sun
+
+🌍 Earth
+
+🛰 ISS
+
+Simple animated arrows appear:
+
+Earth → Rotates on its axis
+
+ISS → Orbits Earth every 90 minutes
+
+Sun → Fixed light source
+
+The visualization pauses to reinforce the relationship between all three.
+
 ---
 
 ## Camera
 
 Wide cinematic opening.
 
-Orbit around Earth.
+Smooth fly-in toward Earth.
 
-Follow ISS.
+Follow the ISS during the first orbit.
 
-Close-up during sunrise.
+Gradually zoom outward during time acceleration.
 
-Close-up during sunset.
-
-Final zoom out.
+Final wide view showing the Sun, Earth, and ISS together.
 
 ---
 
-## Lighting
+## Environment
 
-Dynamic sunlight.
+Deep space
 
-Earth shadow.
+Stars
 
-Atmosphere glow.
+Soft atmospheric glow
 
-Solar reflections.
+Earth cloud layer
 
-Realistic stars.
+City lights on the night side
+
+Aurora near the poles
+
+Earth's shadow clearly visible
+
+Subtle orbital motion trail
 
 ---
 
@@ -457,67 +499,77 @@ Earth
 
 Displays
 
-- Rotation
-- Atmosphere
-- Day & Night
+• Rotates once every 24 hours
+• Day and Night
+• Earth's Shadow
+
+International Space Station (ISS)
+
+Displays
+
+• Low Earth Orbit
+• Altitude (~400 km)
+• Orbital Period (~90 minutes)
+• Speed (~28,000 km/h)
+• Inclination (51.6°)
 
 Sun
 
 Displays
 
-- Light Source
-- White Light
-- Energy
+• Source of Sunlight
+• Illuminates Earth
 
-ISS
-
-Displays
-
-- Crew
-- Speed
-- Orbit Time
-- Altitude
-
-Orbit Path
+Orbit Counter
 
 Displays
 
-- Inclined Orbit
-- Ground Track
+• Total Orbits
+• Sunrises
+• Sunsets
+
+Earth's Shadow
+
+Displays
+
+• Umbra
+• Causes orbital sunrise and sunset
 
 ---
 
 ## AIRA Reflection
 
-Use Smart Placement.
+Smart Placement enabled.
 
-Never cover
+Never cover:
 
 Earth
 
 ISS
 
-Orbit Counter
-
 Sun
 
-Educational animation
+Orbit Counter
 
-If the current scene changes,
+Sunrise/Sunset Counter
 
-AIRA automatically relocates to an empty region before opening.
+Earth's Shadow
 
 ---
+## Technical Notes
+
+- Use a realistic NASA-style ISS model with correctly proportioned solar arrays and main modules.
+- Keep the ISS in Low Earth Orbit at approximately 400 km above Earth's surface.
+- The orbital path must be inclined (~51.6°) and should never appear to orbit directly above the equator.
+- The ISS should maintain a consistent orientation while travelling along its orbit.
+- Earth's shadow should appear as a smooth shadow cone extending away from the Sun, allowing the ISS to transition naturally between daylight and darkness.
+- Earth's rotation should remain noticeably slower than the ISS orbital motion throughout the animation.
 
 ## Final Summary
 
 AIRA explains:
 
-The ISS travels around Earth approximately every 90 minutes.
-
-Each orbit carries the station into Earth's shadow and back into sunlight, creating one sunrise and one sunset.
-
-This happens around sixteen times every Earth day, allowing astronauts to witness approximately sixteen sunrises and sixteen sunsets.
+"The International Space Station completes one orbit around Earth approximately every 90 minutes. During each orbit, it enters Earth's shadow and then returns to sunlight, creating one sunset and one sunrise. Because the ISS completes about 16 orbits every day, astronauts experience approximately 16 sunrises and 16 sunsets in a 24-hour period."
 
 # Question 4
 

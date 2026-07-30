@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaCheck, FaTimes, FaLightbulb, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { useGameStore } from '../store/gameStore';
-import StarFieldCanvas from '../components/StarFieldCanvas';
+import R3FQuizEnvironmentCanvas from '../graphics/environment/R3FQuizEnvironmentCanvas';
 import AIRAAssistant from '../components/AIRAAssistant';
 import MissionProgress from '../components/MissionProgress';
 import VisualizationModal from '../components/VisualizationModal';
@@ -11,15 +11,6 @@ import { quizQuestions } from '../data/curriculum';
 import { audio } from '../utils/audio';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
-const TOPIC_ICON: Record<string, string> = {
-  'Sunlight & Speed of Light': '☀️',
-  'Sound & Vacuum': '🔇',
-  'ISS & Orbital Mechanics': '🛸',
-  "Sun's True Color": '🌟',
-  'Chandrayaan-3 & Moon Exploration': '🌙',
-  'Uranus & Planetary Science': '🔵',
-  'Speed of Light': '⚡',
-};
 
 const QuizChallenge: React.FC = () => {
   const {
@@ -157,13 +148,12 @@ const QuizChallenge: React.FC = () => {
 
   if (!question) return null;
 
-  const topicIcon = TOPIC_ICON[question.topic] || '🌌';
   const isAnswered = answered !== undefined || (isCorrect !== null && attempts >= 2);
   const canGoNext = isAnswered || answered !== undefined;
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <StarFieldCanvas theme={question.background} />
+    <div className="relative min-h-screen overflow-hidden bg-slate-950">
+      <R3FQuizEnvironmentCanvas topic={question.topic} questionTitle={question.question} />
       {showConfetti && <Confetti />}
 
       {/* HUD */}
@@ -204,8 +194,10 @@ const QuizChallenge: React.FC = () => {
           key={`q-header-${currentQuizIndex}`}
         >
           <div className="glass rounded-full px-4 py-1.5 flex items-center gap-2">
-            <span className="text-sm">{topicIcon}</span>
-            <span className="font-orbitron text-xs text-slate-300 max-w-[200px] truncate">{question.topic}</span>
+            <span className="text-sm">🌌</span>
+            <span className="font-orbitron text-xs text-cyan-400 uppercase tracking-wider">
+              Quiz {currentQuizIndex + 1} / {quizQuestions.length}
+            </span>
           </div>
           <div className="flex gap-1.5">
             {quizQuestions.map((_, i) => (
@@ -226,23 +218,7 @@ const QuizChallenge: React.FC = () => {
           </div>
         </motion.div>
 
-        {/* Topic visual */}
-        <motion.div
-          className="text-center mb-5"
-          initial={{ scale: 0.6, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 200, delay: 0.05 }}
-          key={`icon-${currentQuizIndex}`}
-        >
-          <motion.div
-            className="text-7xl inline-block"
-            animate={{ y: [0, -12, 0], rotate: [0, 4, -4, 0] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ filter: 'drop-shadow(0 0 30px rgba(0,212,255,0.5))' }}
-          >
-            {topicIcon}
-          </motion.div>
-        </motion.div>
+
 
         {/* Question card */}
         <motion.div

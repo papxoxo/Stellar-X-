@@ -1,22 +1,43 @@
-import React, { useRef, useState, useMemo } from 'react';
+import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { TimelineEngine } from './TimelineEngine';
-import { ISSScene } from '../missions/ISSMission/ISSScene';
+import { aiSceneDirector } from './director/AISceneDirector';
+import { AIDirectedEnvironment } from '../graphics/environment/AIDirectedEnvironment';
+import { createISSTimeline } from '../missions/ISSMission/ISSTimeline';
 import { OrbitCounterHUD } from '../overlay/OrbitCounterHUD';
 import { EngineControls } from '../overlay/EngineControls';
 import type { ISSTimelineState } from '../missions/ISSMission/ISSTimeline';
-import { FaTimes, FaInfoCircle, FaLightbulb } from 'react-icons/fa';
+import { FaTimes, FaInfoCircle, FaLightbulb, FaRedo } from 'react-icons/fa';
 
 interface Props {
   vizKey: string;
   onClose: () => void;
-  airaText?: string;
+  questionTitle?: string;
+  topic?: string;
+  learningObjective?: string;
 }
 
-export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
+export const StellarVoyageEngine: React.FC<Props> = ({
+  vizKey,
+  onClose,
+  questionTitle,
+  topic,
+  learningObjective,
+}) => {
   const timelineEngine = useMemo(() => new TimelineEngine(), [vizKey]);
+
+  // AI Director Semantic Scene Blueprint
+  const blueprint = useMemo(() => {
+    return aiSceneDirector.generateBlueprint({
+      id: vizKey,
+      title: questionTitle || vizKey,
+      topic: topic || 'Space Learning Mission',
+      learningObjective,
+      keywords: [vizKey, 'iss', 'orbit', 'sunrises', 'space', 'earth'],
+    });
+  }, [vizKey, questionTitle, topic, learningObjective]);
 
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [speedScale, setSpeedScale] = useState<number>(1);
@@ -28,6 +49,14 @@ export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText
     sunrises: 1,
     sunsets: 1,
   });
+
+  useEffect(() => {
+    if (vizKey === 'iss-orbit') {
+      createISSTimeline(timelineEngine, (newState) => {
+        setIssState(newState);
+      });
+    }
+  }, [vizKey, timelineEngine]);
 
   const cameraRef = useRef<THREE.PerspectiveCamera>(null);
   const controlsRef = useRef<any>(null);
@@ -46,6 +75,22 @@ export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText
     timelineEngine.seek(0);
     timelineEngine.play();
     setIsPlaying(true);
+    setIssState({
+      orbitProgress: 0,
+      orbitCount: 1,
+      inShadow: false,
+      sunrises: 1,
+      sunsets: 1,
+    });
+    if (controlsRef.current) {
+      controlsRef.current.reset();
+    }
+  };
+
+  const handleResetCamera = () => {
+    if (controlsRef.current) {
+      controlsRef.current.reset();
+    }
   };
 
   const handleSpeedChange = (speed: number) => {
@@ -59,6 +104,38 @@ export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText
         name: 'International Space Station',
         desc: 'Orbits Earth at ~400 km altitude at 28,000 km/h in an inclined 51.6° orbit.',
         fact: 'The ISS completes one orbit around Earth every 90 minutes, leading to ~16 sunrises & sunsets every 24 hours!',
+      });
+      timelineEngine.pause();
+      setIsPlaying(false);
+    } else if (id === 'earth') {
+      setActiveHotspot({
+        name: 'Planet Earth',
+        desc: 'Our home planet, rotating on its axis once every 24 hours while providing an atmospheric shield against space radiation.',
+        fact: 'Earth’s atmosphere scatters blue light rays, which is why the Sun looks yellow from the surface but brilliant white from space!',
+      });
+      timelineEngine.pause();
+      setIsPlaying(false);
+    } else if (id === 'sun') {
+      setActiveHotspot({
+        name: 'The Sun',
+        desc: 'A massive G-type main-sequence star emitting light across all visible spectrums equally.',
+        fact: 'Sunlight travels 150 million kilometers to reach Earth, taking about 8 minutes and 20 seconds!',
+      });
+      timelineEngine.pause();
+      setIsPlaying(false);
+    } else if (id === 'mars') {
+      setActiveHotspot({
+        name: 'Planet Mars',
+        desc: 'The Red Planet, featuring Valles Marineris and Olympus Mons under a thin carbon dioxide atmosphere.',
+        fact: 'Mars has only 38% of Earth’s gravity, allowing astronauts to jump nearly 3 times higher!',
+      });
+      timelineEngine.pause();
+      setIsPlaying(false);
+    } else if (id === 'aira') {
+      setActiveHotspot({
+        name: 'AIRA AI Holographic Guide',
+        desc: 'Autonomous Intelligence & Research Assistant guiding cadets through space missions.',
+        fact: 'AIRA analyzes space telemetry and telemetry data in real time to mentor young space explorers!',
       });
       timelineEngine.pause();
       setIsPlaying(false);
@@ -115,20 +192,27 @@ export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText
               minDistance={8}
             />
 
-            {/* R3F Scene Composition */}
-            {vizKey === 'iss-orbit' && (
-              <ISSScene
-                timelineEngine={timelineEngine}
-                onStateChange={setIssState}
-                onHotspotClick={handleHotspotClick}
-              />
-            )}
+            {/* AI Director 3D Environment Rendering */}
+            <AIDirectedEnvironment
+              blueprint={blueprint}
+              orbitProgress={issState.orbitProgress}
+              inShadow={issState.inShadow}
+              onHotspotClick={handleHotspotClick}
+            />
           </Canvas>
 
-          {/* Interactive Hint Badge */}
-          <div className="absolute top-3 left-3 z-20 glass-strong px-3 py-1.5 rounded-full text-[11px] font-orbitron text-slate-300 flex items-center gap-2 pointer-events-none">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-            3D Orbit Camera: Drag to rotate, Scroll to zoom
+          {/* Interactive Hint Badge & Reset View Button */}
+          <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
+            <div className="glass-strong px-3 py-1.5 rounded-full text-[11px] font-orbitron text-slate-300 flex items-center gap-2 pointer-events-none">
+              <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
+              3D Orbit Camera: Drag to rotate, Scroll to zoom
+            </div>
+            <button
+              onClick={handleResetCamera}
+              className="glass-strong px-3 py-1.5 rounded-full text-xs font-orbitron text-cyan-400 hover:text-white hover:border-cyan-400 flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(0,212,255,0.2)]"
+            >
+              <FaRedo className="text-[10px]" /> Reset View
+            </button>
           </div>
 
           {/* Real-Time Telemetry Orbit Counter HUD */}
@@ -170,20 +254,6 @@ export const StellarVoyageEngine: React.FC<Props> = ({ vizKey, onClose, airaText
                 </div>
                 <p className="text-[11px] text-yellow-100 font-inter leading-normal">
                   {activeHotspot.fact}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* AIRA Reflection HUD */}
-          {airaText && (
-            <div className="absolute bottom-4 left-4 z-30 glass-strong rounded-2xl p-3.5 max-w-md border border-cyan-500/50 bg-slate-950/90 backdrop-blur-md">
-              <div className="flex items-start gap-3">
-                <div className="font-orbitron text-xs text-cyan-400 font-bold">
-                  🤖 AIRA:
-                </div>
-                <p className="text-xs text-cyan-100 font-inter leading-relaxed">
-                  {airaText}
                 </p>
               </div>
             </div>

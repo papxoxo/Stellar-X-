@@ -78,6 +78,16 @@ const IntroductionPage: React.FC = () => {
     <div className="relative min-h-screen overflow-hidden flex items-center justify-center">
       <StarFieldCanvas theme={scene.bg} />
 
+      {/* Top Left Navigation: Back to Mission Control */}
+      <div className="fixed top-6 left-6 z-50">
+        <button
+          onClick={() => setPhase('module-overview')}
+          className="flex items-center gap-2 glass px-4 py-2 rounded-xl text-slate-300 hover:text-white hover:border-cyan-400/50 transition-all font-orbitron text-xs font-bold"
+        >
+          ⬅ Back to Mission Control
+        </button>
+      </div>
+
       {/* Scene indicator */}
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2">
         {INTRO_SCENES.map((_, i) => (

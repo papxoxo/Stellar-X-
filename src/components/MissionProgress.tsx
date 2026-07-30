@@ -98,7 +98,7 @@ const MissionLog: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 const MissionProgress: React.FC<Props> = ({ current, total, phase = 'quiz' }) => {
   const {
     xp, streak, accuracy, startTime, showXpPopup, xpGained,
-    showMilestone, milestoneXP, missionLogOpen, toggleMissionLog,
+    showMilestone, milestoneXP, missionLogOpen, toggleMissionLog, setPhase,
   } = useGameStore();
 
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -170,9 +170,20 @@ const MissionProgress: React.FC<Props> = ({ current, total, phase = 'quiz' }) =>
         <div className="glass rounded-2xl px-4 py-2.5 mx-auto max-w-5xl">
           <div className="flex items-center justify-between gap-3">
 
-            {/* Left: Phase + counter */}
+            {/* Left: Back to Mission Control + Phase + counter */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="hidden sm:flex items-center gap-1.5">
+              <button
+                onClick={() => {
+                  audio.click();
+                  setPhase('module-overview');
+                }}
+                className="flex items-center gap-1.5 glass px-2.5 py-1 rounded-xl text-slate-300 hover:text-white hover:border-cyan-400/50 transition-all font-orbitron text-xs font-semibold whitespace-nowrap"
+                title="Back to Mission Control (Auto-saves progress)"
+              >
+                <span>⬅</span>
+                <span className="hidden sm:inline">Mission Control</span>
+              </button>
+              <div className="hidden md:flex items-center gap-1.5">
                 <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
                 <span className="font-orbitron text-[10px] text-cyan-400 uppercase tracking-widest whitespace-nowrap">
                   {phase === 'quiz' ? 'Quiz' : 'Truth·Bluff'}

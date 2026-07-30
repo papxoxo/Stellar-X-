@@ -27,7 +27,7 @@ type VizRenderer = (
   ctx: CanvasRenderingContext2D,
   canvas: HTMLCanvasElement,
   t: number,
-  interaction: { mouseX: number; mouseY: number; isDragging: boolean; activeObject: string | null }
+  interaction: { mouseX: number; mouseY: number; isDragging: boolean; activeObject: string | null; isPlaying?: boolean }
 ) => void;
 
 const roundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
@@ -204,8 +204,10 @@ const createSunlightJourney = (): VizRenderer => {
 
     // Photon particles
     photons.forEach((photon) => {
-      photon.trail.push({ x: photon.x, y: photon.y });
-      if (photon.trail.length > 24) photon.trail.shift();
+      if (interaction.isPlaying !== false) {
+        photon.trail.push({ x: photon.x, y: photon.y });
+        if (photon.trail.length > 24) photon.trail.shift();
+      }
 
       photon.trail.forEach((pt, i) => {
         const alpha = (i / photon.trail.length) * 0.7;
@@ -224,11 +226,13 @@ const createSunlightJourney = (): VizRenderer => {
       ctx.arc(photon.x, photon.y, photon.size * 4, 0, Math.PI * 2);
       ctx.fill();
 
-      photon.x += photon.speed;
-      if (photon.x >= W - 155) {
-        photon.x = 130 + Math.random() * 20;
-        photon.y = H / 2 + (Math.random() - 0.5) * 70;
-        photon.trail = [];
+      if (interaction.isPlaying !== false) {
+        photon.x += photon.speed;
+        if (photon.x >= W - 155) {
+          photon.x = 130 + Math.random() * 20;
+          photon.y = H / 2 + (Math.random() - 0.5) * 70;
+          photon.trail = [];
+        }
       }
     });
 
@@ -1200,10 +1204,12 @@ const createChandrayaanLandingSequence = (): VizRenderer => {
 
     // -- Dust particles --
     dustParticles.forEach(dp => {
-      dp.x += dp.vx;
-      dp.y += dp.vy;
-      dp.vy += 0.04; // gravity
-      dp.life++;
+      if (interaction.isPlaying !== false) {
+        dp.x += dp.vx;
+        dp.y += dp.vy;
+        dp.vy += 0.04; // gravity
+        dp.life++;
+      }
       const alpha = Math.max(0, 1 - dp.life / dp.maxLife) * 0.7;
       ctx.fillStyle = `rgba(180,165,145,${alpha})`;
       ctx.beginPath();
@@ -1975,11 +1981,13 @@ const createAsteroidImpactSequence = (): VizRenderer => {
 
     // Debris particles (persist across sequences)
     debrisParticles.forEach(dp => {
-      dp.x += dp.vx;
-      dp.y += dp.vy;
-      dp.vy += 0.08;
-      dp.vx *= 0.99;
-      dp.life++;
+      if (interaction.isPlaying !== false) {
+        dp.x += dp.vx;
+        dp.y += dp.vy;
+        dp.vy += 0.08;
+        dp.vx *= 0.99;
+        dp.life++;
+      }
       const alpha = Math.max(0, 1 - dp.life / dp.maxLife) * 0.9;
       ctx.fillStyle = dp.color.replace(')', `,${alpha})`).replace('rgb', 'rgba');
       ctx.beginPath();
@@ -2746,8 +2754,10 @@ const createSaturnRingsSequence = (): VizRenderer => {
       if (cycle >= 0.52) {
         const iceAlpha = Math.min(1, (cycle - 0.52) / 0.06);
         ringParticles.forEach(p => {
-          p.angle += p.speed;
-          if (p.angle > Math.PI * 2) p.angle -= Math.PI * 2;
+          if (interaction.isPlaying !== false) {
+            p.angle += p.speed;
+            if (p.angle > Math.PI * 2) p.angle -= Math.PI * 2;
+          }
           const px = satX + Math.cos(p.angle) * p.r;
           const py = satY + Math.sin(p.angle) * p.r * 0.42 * Math.cos(0.15);
           if (py > satY + 5 || py < satY - 5) {
@@ -4118,7 +4128,7 @@ const VIZ_INFO: Record<VisualizationKey, { title: string; desc: string; question
 
 const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
   if (vizKey === 'iss-orbit') {
-    return <StellarVoyageEngine vizKey={vizKey} onClose={onClose} airaText={airaText} />;
+    return <StellarVoyageEngine vizKey={vizKey} onClose={onClose} />;
   }
 
   const [isPlaying, setIsPlaying] = useState(true);
@@ -4214,7 +4224,10 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
       if (isPlayingRef.current) localTRef.current += 16;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       if (rendererRef.current) {
-        rendererRef.current(ctx, canvas, localTRef.current, interactionRef.current);
+        rendererRef.current(ctx, canvas, localTRef.current, {
+          ...interactionRef.current,
+          isPlaying: isPlayingRef.current,
+        });
       }
       animRef.current = requestAnimationFrame(loop);
     };
@@ -4348,78 +4361,7 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
               )}
             </AnimatePresence>
 
-            {/* AIRA Reflection Question Banner (Dynamic Smart Placement System & Flying Animation) */}
-            {airaText && (
-              <motion.div
-                className={`absolute z-30 glass-strong rounded-2xl p-3.5 max-w-xs md:max-w-sm border border-cyan-500/50 shadow-[0_8px_32px_rgba(0,212,255,0.3)] bg-slate-950/90 backdrop-blur-md ${
-                  (vizKey as string) === 'iss-orbit'
-                    ? 'bottom-4 left-4' // Avoid top-right HUD counter & middle Earth/ISS
-                    : (vizKey as string) === 'sunlight-journey'
-                    ? 'top-4 right-4'
-                    : 'top-4 right-4'
-                }`}
-                initial={{ opacity: 0, x: 100, y: 100, scale: 0.4 }}
-                animate={{ opacity: 0.95, x: 0, y: 0, scale: 1 }}
-                exit={{ opacity: 0, x: 100, y: 100, scale: 0.4 }}
-                transition={{ type: 'spring', stiffness: 180, damping: 20 }}
-              >
-                <div className="flex items-start gap-3">
-                  {/* Actual AIRA SVG Avatar Head */}
-                  <div className="flex-shrink-0 flex flex-col items-center">
-                    <motion.svg
-                      width="42"
-                      height="42"
-                      viewBox="0 0 100 100"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                      style={{ filter: 'drop-shadow(0 2px 10px rgba(0, 212, 255, 0.6))' }}
-                      animate={{ y: [0, -3, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                    >
-                      <defs>
-                        <radialGradient id="airaHeadGradModal" cx="35%" cy="30%" r="70%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="60%" stopColor="#e1f1fc" />
-                          <stop offset="100%" stopColor="#b6dcf7" />
-                        </radialGradient>
-                        <linearGradient id="airaEarGradModal" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#ffffff" />
-                          <stop offset="100%" stopColor="#9ecded" />
-                        </linearGradient>
-                        <radialGradient id="airaScreenGradModal" cx="40%" cy="35%" r="65%">
-                          <stop offset="0%" stopColor="#1e2a3a" />
-                          <stop offset="70%" stopColor="#111823" />
-                          <stop offset="100%" stopColor="#090d14" />
-                        </radialGradient>
-                        <linearGradient id="airaGlowLightModal" x1="0%" y1="0%" x2="0%" y2="100%">
-                          <stop offset="0%" stopColor="#80f3ff" />
-                          <stop offset="100%" stopColor="#00d4ff" />
-                        </linearGradient>
-                      </defs>
-                      <path d="M 22 28 C 18 16, 26 8, 28 10 C 30 12, 28 26, 26 36 Z" fill="url(#airaEarGradModal)" />
-                      <ellipse cx="23" cy="38" rx="5" ry="8" fill="#9ecded" />
-                      <path d="M 78 28 C 82 16, 74 8, 72 10 C 70 12, 72 26, 74 36 Z" fill="url(#airaEarGradModal)" />
-                      <ellipse cx="77" cy="38" rx="5" ry="8" fill="#9ecded" />
-                      <rect x="12" y="14" width="76" height="72" rx="36" fill="url(#airaHeadGradModal)" />
-                      <path d="M 24 24 Q 50 16 76 24" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" opacity="0.8" />
-                      <rect x="22" y="28" width="56" height="44" rx="20" fill="url(#airaScreenGradModal)" stroke="#8bc5eb" strokeWidth="1.2" strokeOpacity="0.6" />
-                      <path d="M 26 34 Q 38 30 50 32" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.25" />
-                      <ellipse cx="38" cy="48" rx="5.5" ry="8" fill="url(#airaGlowLightModal)" />
-                      <ellipse cx="62" cy="48" rx="5.5" ry="8" fill="url(#airaGlowLightModal)" />
-                      <path d="M 43 59 Q 50 65 57 59" stroke="url(#airaGlowLightModal)" strokeWidth="3" fill="none" strokeLinecap="round" />
-                    </motion.svg>
-                    <span className="font-orbitron text-[9px] font-bold text-cyan-300 tracking-wider">AIRA</span>
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-                      <span className="font-orbitron text-[10px] font-bold text-cyan-400 uppercase tracking-widest block">AIRA Reflection</span>
-                    </div>
-                    <p className="text-xs text-cyan-100 font-inter leading-relaxed">{airaText}</p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
+
 
             {/* LIGHTWEIGHT OVERLAY FOR LEARN MORE (PRESERVES LIVE SIMULATION UNDERNEATH) */}
             <AnimatePresence>
@@ -4439,6 +4381,62 @@ const VisualizationModal: React.FC<Props> = ({ vizKey, onClose, airaText }) => {
                       Close Overlay ✕
                     </button>
                   </div>
+
+                  {/* AIRA Reflection Card inside Learn More */}
+                  {airaText && (
+                    <div className="mb-6 p-4 glass rounded-2xl border border-cyan-500/50 bg-slate-900/80 flex items-start gap-4">
+                      <div className="flex-shrink-0 flex flex-col items-center">
+                        <svg
+                          width="48"
+                          height="48"
+                          viewBox="0 0 100 100"
+                          fill="none"
+                          xmlns="http://www.w3.org/2000/svg"
+                          style={{ filter: 'drop-shadow(0 2px 10px rgba(0, 212, 255, 0.6))' }}
+                        >
+                          <defs>
+                            <radialGradient id="airaHeadGradLM" cx="35%" cy="30%" r="70%">
+                              <stop offset="0%" stopColor="#ffffff" />
+                              <stop offset="60%" stopColor="#e1f1fc" />
+                              <stop offset="100%" stopColor="#b6dcf7" />
+                            </radialGradient>
+                            <linearGradient id="airaEarGradLM" x1="0%" y1="0%" x2="100%" y2="100%">
+                              <stop offset="0%" stopColor="#ffffff" />
+                              <stop offset="100%" stopColor="#9ecded" />
+                            </linearGradient>
+                            <radialGradient id="airaScreenGradLM" cx="40%" cy="35%" r="65%">
+                              <stop offset="0%" stopColor="#1e2a3a" />
+                              <stop offset="70%" stopColor="#111823" />
+                              <stop offset="100%" stopColor="#090d14" />
+                            </radialGradient>
+                            <linearGradient id="airaGlowLightLM" x1="0%" y1="0%" x2="0%" y2="100%">
+                              <stop offset="0%" stopColor="#80f3ff" />
+                              <stop offset="100%" stopColor="#00d4ff" />
+                            </linearGradient>
+                          </defs>
+                          <path d="M 22 28 C 18 16, 26 8, 28 10 C 30 12, 28 26, 26 36 Z" fill="url(#airaEarGradLM)" />
+                          <ellipse cx="23" cy="38" rx="5" ry="8" fill="#9ecded" />
+                          <path d="M 78 28 C 82 16, 74 8, 72 10 C 70 12, 72 26, 74 36 Z" fill="url(#airaEarGradLM)" />
+                          <ellipse cx="77" cy="38" rx="5" ry="8" fill="#9ecded" />
+                          <rect x="12" y="14" width="76" height="72" rx="36" fill="url(#airaHeadGradLM)" />
+                          <path d="M 24 24 Q 50 16 76 24" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" opacity="0.8" />
+                          <rect x="22" y="28" width="56" height="44" rx="20" fill="url(#airaScreenGradLM)" stroke="#8bc5eb" strokeWidth="1.2" strokeOpacity="0.6" />
+                          <path d="M 26 34 Q 38 30 50 32" stroke="#ffffff" strokeWidth="1.5" strokeLinecap="round" opacity="0.25" />
+                          <ellipse cx="38" cy="48" rx="5.5" ry="8" fill="url(#airaGlowLightLM)" />
+                          <ellipse cx="62" cy="48" rx="5.5" ry="8" fill="url(#airaGlowLightLM)" />
+                          <path d="M 43 59 Q 50 65 57 59" stroke="url(#airaGlowLightLM)" strokeWidth="3" fill="none" strokeLinecap="round" />
+                        </svg>
+                        <span className="font-orbitron text-[9px] font-bold text-cyan-300 tracking-wider mt-1">AIRA</span>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5 mb-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                          <span className="font-orbitron text-xs font-bold text-cyan-400 uppercase tracking-widest block">AIRA Reflection</span>
+                        </div>
+                        <p className="text-xs text-cyan-100 font-inter leading-relaxed">{airaText}</p>
+                      </div>
+                    </div>
+                  )}
 
                   <p className="text-sm text-slate-200 font-inter leading-relaxed mb-6">{vizInfo.desc}</p>
 
