@@ -21,6 +21,10 @@ body {
   min-height: 100vh;
 }
 
+.font-playful {
+  font-family: 'Fredoka', 'Sniglet', cursive, sans-serif;
+}
+
 #root {
   min-height: 100vh;
 }

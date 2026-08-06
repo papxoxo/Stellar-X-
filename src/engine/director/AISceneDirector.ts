@@ -1,15 +1,23 @@
 import * as THREE from 'three';
 
 export type SpaceEnvironmentType =
-  | 'LOW_EARTH_ORBIT'
-  | 'DEEP_SPACE'
-  | 'MARS_ORBIT'
-  | 'MOON_SURFACE'
-  | 'SUN_CORONA'
-  | 'BLACK_HOLE'
-  | 'URANUS_ATMOSPHERE'
-  | 'NEBULA_CLUSTER'
-  | 'ASTEROID_BELT';
+  | 'SUNLIGHT_JOURNEY'
+  | 'SOUND_IN_SPACE'
+  | 'ISS_ORBIT'
+  | 'SUN_COLOR_REVEAL'
+  | 'CHANDRAYAAN_LANDING'
+  | 'URANUS_TILT'
+  | 'LIGHT_SPEED'
+  | 'ASTEROID_IMPACT'
+  | 'MARS_CANYON'
+  | 'TIME_DILATION'
+  | 'SATURN_RINGS'
+  | 'MARS_GRAVITY'
+  | 'RED_GIANT_SUN'
+  | 'MARS_RADIATION'
+  | 'STAR_TEMPERATURE'
+  | 'OLYMPUS_MONS'
+  | 'DEEP_SPACE';
 
 export type CameraStyle =
   | 'SLOW_ORBITAL_SWEEP'
@@ -22,7 +30,7 @@ export interface SemanticSceneBlueprint {
   id: string;
   topicName: string;
   environmentType: SpaceEnvironmentType;
-  primarySubject: 'ISS' | 'EARTH' | 'SUN' | 'MARS' | 'MOON' | 'BLACK_HOLE' | 'URANUS' | 'ASTEROID';
+  primarySubject: string;
   supportingBodies: string[];
   lighting: {
     sunColor: string;
@@ -60,6 +68,7 @@ export interface QuestionInputMetadata {
   statement?: string;
   learningObjective?: string;
   keywords?: string[];
+  visualization?: string;
 }
 
 export class AISceneDirector {
@@ -76,179 +85,593 @@ export class AISceneDirector {
    * Analyzes input question metadata and generates a scientifically accurate 3D scene blueprint
    */
   public generateBlueprint(input: QuestionInputMetadata): SemanticSceneBlueprint {
-    const textToAnalyze = `${input.title || ''} ${input.topic || ''} ${input.question || ''} ${input.statement || ''} ${input.learningObjective || ''} ${(input.keywords || []).join(' ')}`.toLowerCase();
+    const textToAnalyze = `${input.title || ''} ${input.topic || ''} ${input.question || ''} ${input.statement || ''} ${input.visualization || ''} ${(input.keywords || []).join(' ')}`.toLowerCase();
 
-    // 1. Semantic Domain Classifier
+    // 1. Precise 16-Question Domain Classifier
     let envType: SpaceEnvironmentType = 'DEEP_SPACE';
 
-    if (textToAnalyze.includes('iss') || textToAnalyze.includes('international space station') || textToAnalyze.includes('orbit')) {
-      envType = 'LOW_EARTH_ORBIT';
-    } else if (textToAnalyze.includes('mars') || textToAnalyze.includes('canyon') || textToAnalyze.includes('olympus')) {
-      envType = 'MARS_ORBIT';
-    } else if (textToAnalyze.includes('moon') || textToAnalyze.includes('chandrayaan') || textToAnalyze.includes('lunar')) {
-      envType = 'MOON_SURFACE';
-    } else if (textToAnalyze.includes('black hole') || textToAnalyze.includes('gravity') || textToAnalyze.includes('event horizon')) {
-      envType = 'BLACK_HOLE';
-    } else if (textToAnalyze.includes('sun') || textToAnalyze.includes('solar') || textToAnalyze.includes('corona') || textToAnalyze.includes('flare')) {
-      envType = 'SUN_CORONA';
-    } else if (textToAnalyze.includes('uranus') || textToAnalyze.includes('tilt')) {
-      envType = 'URANUS_ATMOSPHERE';
-    } else if (textToAnalyze.includes('asteroid') || textToAnalyze.includes('impact') || textToAnalyze.includes('chicxulub')) {
-      envType = 'ASTEROID_BELT';
+    if (textToAnalyze.includes('sunlight') || textToAnalyze.includes('reach earth') || textToAnalyze.includes('8 minutes')) {
+      envType = 'SUNLIGHT_JOURNEY';
+    } else if (textToAnalyze.includes('sound') || textToAnalyze.includes('hear someone') || textToAnalyze.includes('vacuum')) {
+      envType = 'SOUND_IN_SPACE';
+    } else if (textToAnalyze.includes('sunrises') || textToAnalyze.includes('iss astronauts see') || textToAnalyze.includes('16 sunrises')) {
+      envType = 'ISS_ORBIT';
+    } else if (textToAnalyze.includes('color is the sun') || textToAnalyze.includes('color of the sun') || textToAnalyze.includes('outside earth')) {
+      envType = 'SUN_COLOR_REVEAL';
+    } else if (textToAnalyze.includes('chandrayaan') || textToAnalyze.includes('south pole') || textToAnalyze.includes('india') || textToAnalyze.includes('landed near')) {
+      envType = 'CHANDRAYAAN_LANDING';
+    } else if (textToAnalyze.includes('spins on its side') || textToAnalyze.includes('uranus') || textToAnalyze.includes('98°')) {
+      envType = 'URANUS_TILT';
+    } else if (textToAnalyze.includes('speed of light') || textToAnalyze.includes('circle the entire earth') || textToAnalyze.includes('7.5 times')) {
+      envType = 'LIGHT_SPEED';
+    } else if (textToAnalyze.includes('dinosaur') || textToAnalyze.includes('extinction') || textToAnalyze.includes('chicxulub') || textToAnalyze.includes('asteroid caused')) {
+      envType = 'ASTEROID_IMPACT';
+    } else if (textToAnalyze.includes('valles marineris') || textToAnalyze.includes('longest canyon') || textToAnalyze.includes('mars canyons')) {
+      envType = 'MARS_CANYON';
+    } else if (textToAnalyze.includes('time passes faster') || textToAnalyze.includes('time dilation') || textToAnalyze.includes('age faster')) {
+      envType = 'TIME_DILATION';
+    } else if (textToAnalyze.includes('saturn') || textToAnalyze.includes('saturn\'s rings') || textToAnalyze.includes('water ice')) {
+      envType = 'SATURN_RINGS';
+    } else if (textToAnalyze.includes('weigh the same') || textToAnalyze.includes('mars gravity') || textToAnalyze.includes('38%')) {
+      envType = 'MARS_GRAVITY';
+    } else if (textToAnalyze.includes('red giant') || textToAnalyze.includes('sun will eventually') || textToAnalyze.includes('runs out of fuel')) {
+      envType = 'RED_GIANT_SUN';
+    } else if (textToAnalyze.includes('radiation') || textToAnalyze.includes('magnetic field') || textToAnalyze.includes('harmful radiation')) {
+      envType = 'MARS_RADIATION';
+    } else if (textToAnalyze.includes('hottest stars') || textToAnalyze.includes('blue in color') || textToAnalyze.includes('star temperature')) {
+      envType = 'STAR_TEMPERATURE';
+    } else if (textToAnalyze.includes('olympus mons') || textToAnalyze.includes('tallest volcano') || textToAnalyze.includes('everest')) {
+      envType = 'OLYMPUS_MONS';
     }
 
-    // 2. Scientifically Tailored Blueprint Configuration
+    // 2. Scientifically & Visually Tailored Pixar-Quality 3D Blueprints
     switch (envType) {
-      case 'LOW_EARTH_ORBIT':
+      case 'SUNLIGHT_JOURNEY':
         return {
           id: String(input.id),
-          topicName: input.topic || 'Low Earth Orbit Mechanics',
-          environmentType: 'LOW_EARTH_ORBIT',
-          primarySubject: 'ISS',
-          supportingBodies: ['Earth', 'Sun', 'Atmosphere', 'CloudLayer', 'NightLights'],
+          topicName: input.topic || '☀️ Sun & Light Journey',
+          environmentType: 'SUNLIGHT_JOURNEY',
+          primarySubject: 'SUNLIGHT_JOURNEY',
+          supportingBodies: ['Sun', 'Earth', 'PhotonBeam', 'SpaceDust'],
+          lighting: {
+            sunColor: '#fffde4',
+            sunIntensity: 5.0,
+            sunPosition: new THREE.Vector3(-25, 0, 0),
+            ambientColor: '#1c0a00',
+            ambientIntensity: 0.45,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'WIDE_ESTABLISHING',
+            initialPos: new THREE.Vector3(0, 8, 32),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 48,
+          },
+          proceduralEffects: {
+            dustDensity: 0.6,
+            starCount: 4000,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 1.0,
+            nebulaGlowColor: '#ea580c',
+            cloudMotionSpeed: 0.0003,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
+        };
+
+      case 'SOUND_IN_SPACE':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '⚡ Physics in Space Vacuum',
+          environmentType: 'SOUND_IN_SPACE',
+          primarySubject: 'SOUND_IN_SPACE',
+          supportingBodies: ['Astronaut1', 'Astronaut2', 'ISS', 'Earth', 'MutedSoundIndicator'],
           lighting: {
             sunColor: '#ffffff',
             sunIntensity: 3.5,
-            sunPosition: new THREE.Vector3(45, 8, 25),
+            sunPosition: new THREE.Vector3(30, 15, 20),
+            ambientColor: '#0a1026',
+            ambientIntensity: 0.4,
+            shadowConeEnabled: true,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(-2, 4, 18),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 44,
+          },
+          proceduralEffects: {
+            dustDensity: 0.4,
+            starCount: 3500,
+            auroraIntensity: 0.5,
+            solarFlareActivity: 0.2,
+            nebulaGlowColor: '#3b82f6',
+            cloudMotionSpeed: 0.0004,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'ISS_ORBIT':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🛰️ ISS Orbit & 16 Sunrises',
+          environmentType: 'ISS_ORBIT',
+          primarySubject: 'ISS_ORBIT',
+          supportingBodies: ['ISS', 'Earth', 'Sun', 'TerminatorLine', 'OrbitRing'],
+          lighting: {
+            sunColor: '#ffea00',
+            sunIntensity: 4.0,
+            sunPosition: new THREE.Vector3(40, 5, 20),
             ambientColor: '#0c1427',
             ambientIntensity: 0.35,
             shadowConeEnabled: true,
           },
           cameraConfig: {
             style: 'SLOW_ORBITAL_SWEEP',
-            initialPos: new THREE.Vector3(0, 14, 28),
+            initialPos: new THREE.Vector3(0, 12, 28),
             targetPos: new THREE.Vector3(0, 0, 0),
-            fov: 45,
+            fov: 46,
           },
           proceduralEffects: {
             dustDensity: 0.3,
-            starCount: 3500,
+            starCount: 4000,
             auroraIntensity: 0.8,
-            solarFlareActivity: 0.2,
+            solarFlareActivity: 0.3,
             nebulaGlowColor: '#0284c7',
-            cloudMotionSpeed: 0.0004,
+            cloudMotionSpeed: 0.0006,
             atmosphericShimmer: true,
           },
           smartPlacementHUD: { preferredPosition: 'top-right' },
         };
 
-      case 'MARS_ORBIT':
+      case 'SUN_COLOR_REVEAL':
         return {
           id: String(input.id),
-          topicName: input.topic || 'Martian Atmosphere & Geology',
-          environmentType: 'MARS_ORBIT',
-          primarySubject: 'MARS',
-          supportingBodies: ['Mars', 'Sun', 'Phobos', 'Deimos', 'DustStorm'],
+          topicName: input.topic || '🌌 True Color of the Sun',
+          environmentType: 'SUN_COLOR_REVEAL',
+          primarySubject: 'SUN_COLOR_REVEAL',
+          supportingBodies: ['WhiteSunCore', 'WhiteCorona', 'SolarFlares', 'DistantEarth'],
           lighting: {
-            sunColor: '#ffedd5',
-            sunIntensity: 2.8,
-            sunPosition: new THREE.Vector3(50, 10, 30),
-            ambientColor: '#2a0c04',
-            ambientIntensity: 0.45,
+            sunColor: '#ffffff',
+            sunIntensity: 5.5,
+            sunPosition: new THREE.Vector3(0, 0, 0),
+            ambientColor: '#1e1b4b',
+            ambientIntensity: 0.5,
             shadowConeEnabled: false,
           },
           cameraConfig: {
             style: 'CLOSE_INSPECTION',
-            initialPos: new THREE.Vector3(0, 10, 22),
+            initialPos: new THREE.Vector3(0, 2, 18),
             targetPos: new THREE.Vector3(0, 0, 0),
-            fov: 42,
+            fov: 45,
           },
           proceduralEffects: {
-            dustDensity: 0.9,
-            starCount: 2000,
+            dustDensity: 0.5,
+            starCount: 4500,
             auroraIntensity: 0.0,
-            solarFlareActivity: 0.1,
-            nebulaGlowColor: '#c25535',
-            cloudMotionSpeed: 0.0001,
+            solarFlareActivity: 1.0,
+            nebulaGlowColor: '#818cf8',
+            cloudMotionSpeed: 0.0003,
             atmosphericShimmer: true,
           },
           smartPlacementHUD: { preferredPosition: 'top-left' },
         };
 
-      case 'BLACK_HOLE':
+      case 'CHANDRAYAAN_LANDING':
         return {
           id: String(input.id),
-          topicName: input.topic || 'Gravitational Dilation & Singularity',
-          environmentType: 'BLACK_HOLE',
-          primarySubject: 'BLACK_HOLE',
-          supportingBodies: ['AccretionDisk', 'PhotonRing', 'DistortedStars'],
+          topicName: input.topic || '🌙 Chandrayaan-3 South Pole Landing',
+          environmentType: 'CHANDRAYAAN_LANDING',
+          primarySubject: 'CHANDRAYAAN_LANDING',
+          supportingBodies: ['MoonSouthPole', 'ChandrayaanLander', 'IndianFlag', 'EarthBackground'],
           lighting: {
-            sunColor: '#38bdf8',
-            sunIntensity: 4.5,
-            sunPosition: new THREE.Vector3(0, 0, 0),
-            ambientColor: '#020617',
-            ambientIntensity: 0.2,
+            sunColor: '#e2e8f0',
+            sunIntensity: 2.6,
+            sunPosition: new THREE.Vector3(30, 20, 25),
+            ambientColor: '#0f172a',
+            ambientIntensity: 0.4,
+            shadowConeEnabled: true,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 6, 20),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 42,
+          },
+          proceduralEffects: {
+            dustDensity: 0.3,
+            starCount: 4500,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#38bdf8',
+            cloudMotionSpeed: 0.0002,
+            atmosphericShimmer: false,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
+        };
+
+      case 'URANUS_TILT':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🪐 Uranus 98° Horizontal Tilt',
+          environmentType: 'URANUS_TILT',
+          primarySubject: 'URANUS_TILT',
+          supportingBodies: ['Uranus', 'IceRings', 'TiltIndicator', 'Stars'],
+          lighting: {
+            sunColor: '#e0f2fe',
+            sunIntensity: 2.8,
+            sunPosition: new THREE.Vector3(45, 10, 20),
+            ambientColor: '#041020',
+            ambientIntensity: 0.45,
             shadowConeEnabled: false,
           },
           cameraConfig: {
-            style: 'GRAVITATIONAL_LENSING_FLYBY',
-            initialPos: new THREE.Vector3(0, 8, 30),
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 5, 22),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 44,
+          },
+          proceduralEffects: {
+            dustDensity: 0.4,
+            starCount: 4000,
+            auroraIntensity: 0.2,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#06b6d4',
+            cloudMotionSpeed: 0.0002,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'LIGHT_SPEED':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🌠 Speed of Light 7.5x Earth Orbit',
+          environmentType: 'LIGHT_SPEED',
+          primarySubject: 'LIGHT_SPEED',
+          supportingBodies: ['Sun', 'Earth', 'RapidPhotonTrail', 'SolarSystem'],
+          lighting: {
+            sunColor: '#ffffff',
+            sunIntensity: 4.5,
+            sunPosition: new THREE.Vector3(-30, 10, 0),
+            ambientColor: '#0f172a',
+            ambientIntensity: 0.35,
+            shadowConeEnabled: true,
+          },
+          cameraConfig: {
+            style: 'WIDE_ESTABLISHING',
+            initialPos: new THREE.Vector3(0, 16, 32),
             targetPos: new THREE.Vector3(0, 0, 0),
             fov: 50,
           },
           proceduralEffects: {
-            dustDensity: 0.8,
-            starCount: 4500,
-            auroraIntensity: 0.0,
-            solarFlareActivity: 0.9,
-            nebulaGlowColor: '#7c3aed',
-            cloudMotionSpeed: 0.002,
-            atmosphericShimmer: false,
+            dustDensity: 0.6,
+            starCount: 5000,
+            auroraIntensity: 0.4,
+            solarFlareActivity: 0.5,
+            nebulaGlowColor: '#818cf8',
+            cloudMotionSpeed: 0.0008,
+            atmosphericShimmer: true,
           },
-          smartPlacementHUD: { preferredPosition: 'bottom-left' },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
         };
 
-      case 'SUN_CORONA':
+      case 'ASTEROID_IMPACT':
         return {
           id: String(input.id),
-          topicName: input.topic || 'Solar Physics & Radiation',
-          environmentType: 'SUN_CORONA',
-          primarySubject: 'SUN',
-          supportingBodies: ['SunCore', 'CoronaGlow', 'SolarFlares', 'Prominences'],
+          topicName: input.topic || '☄️ Chicxulub Asteroid Impact',
+          environmentType: 'ASTEROID_IMPACT',
+          primarySubject: 'ASTEROID_IMPACT',
+          supportingBodies: ['AncientEarth', 'GiantAsteroid', 'AtmosphericGlow', 'SpaceDust'],
           lighting: {
-            sunColor: '#fffde4',
-            sunIntensity: 5.0,
-            sunPosition: new THREE.Vector3(0, 0, 0),
-            ambientColor: '#1c0a00',
+            sunColor: '#fef08a',
+            sunIntensity: 3.5,
+            sunPosition: new THREE.Vector3(40, 15, 20),
+            ambientColor: '#1c1917',
+            ambientIntensity: 0.4,
+            shadowConeEnabled: true,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 8, 24),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 46,
+          },
+          proceduralEffects: {
+            dustDensity: 0.8,
+            starCount: 3000,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.2,
+            nebulaGlowColor: '#f59e0b',
+            cloudMotionSpeed: 0.0003,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'MARS_CANYON':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🔴 Valles Marineris Canyon System',
+          environmentType: 'MARS_CANYON',
+          primarySubject: 'MARS_CANYON',
+          supportingBodies: ['Mars', 'VallesMarineris', 'DustStorm', 'Phobos'],
+          lighting: {
+            sunColor: '#ffedd5',
+            sunIntensity: 3.0,
+            sunPosition: new THREE.Vector3(45, 12, 25),
+            ambientColor: '#2a0c04',
             ambientIntensity: 0.5,
             shadowConeEnabled: false,
           },
           cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 6, 20),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 42,
+          },
+          proceduralEffects: {
+            dustDensity: 0.9,
+            starCount: 2500,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#ea580c',
+            cloudMotionSpeed: 0.0002,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
+        };
+
+      case 'TIME_DILATION':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '⏳ Einstein Time Dilation & Relativity',
+          environmentType: 'TIME_DILATION',
+          primarySubject: 'TIME_DILATION',
+          supportingBodies: ['Earth', 'ISS', 'EarthClockHologram', 'ISSClockHologram'],
+          lighting: {
+            sunColor: '#ffffff',
+            sunIntensity: 3.5,
+            sunPosition: new THREE.Vector3(30, 15, 20),
+            ambientColor: '#090d16',
+            ambientIntensity: 0.35,
+            shadowConeEnabled: true,
+          },
+          cameraConfig: {
             style: 'SLOW_ORBITAL_SWEEP',
-            initialPos: new THREE.Vector3(0, 5, 20),
+            initialPos: new THREE.Vector3(0, 10, 26),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 45,
+          },
+          proceduralEffects: {
+            dustDensity: 0.4,
+            starCount: 4000,
+            auroraIntensity: 0.5,
+            solarFlareActivity: 0.2,
+            nebulaGlowColor: '#6366f1',
+            cloudMotionSpeed: 0.0004,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'SATURN_RINGS':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🪐 Saturn\'s Water Ice Ring System',
+          environmentType: 'SATURN_RINGS',
+          primarySubject: 'SATURN_RINGS',
+          supportingBodies: ['Saturn', 'WaterIceRings', 'IcyParticles', 'Titan'],
+          lighting: {
+            sunColor: '#fef3c7',
+            sunIntensity: 3.2,
+            sunPosition: new THREE.Vector3(50, 15, 30),
+            ambientColor: '#1e1406',
+            ambientIntensity: 0.45,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'SLOW_ORBITAL_SWEEP',
+            initialPos: new THREE.Vector3(0, 8, 25),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 44,
+          },
+          proceduralEffects: {
+            dustDensity: 0.5,
+            starCount: 3500,
+            auroraIntensity: 0.2,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#d97706',
+            cloudMotionSpeed: 0.0003,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
+        };
+
+      case 'MARS_GRAVITY':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '👨‍🚀 Mars 38% Gravity Jump',
+          environmentType: 'MARS_GRAVITY',
+          primarySubject: 'MARS_GRAVITY',
+          supportingBodies: ['MarsSurface', 'JumpingAstronaut', 'FloatingDebris'],
+          lighting: {
+            sunColor: '#ffedd5',
+            sunIntensity: 3.0,
+            sunPosition: new THREE.Vector3(40, 10, 20),
+            ambientColor: '#2a0c04',
+            ambientIntensity: 0.5,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 5, 18),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 42,
+          },
+          proceduralEffects: {
+            dustDensity: 0.7,
+            starCount: 2500,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#c25535',
+            cloudMotionSpeed: 0.0002,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'RED_GIANT_SUN':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '☀️ Sun Red Giant Transformation',
+          environmentType: 'RED_GIANT_SUN',
+          primarySubject: 'RED_GIANT_SUN',
+          supportingBodies: ['ExpandingRedGiant', 'SolarPlasma', 'EngulfedOrbits'],
+          lighting: {
+            sunColor: '#ef4444',
+            sunIntensity: 5.5,
+            sunPosition: new THREE.Vector3(0, 0, 0),
+            ambientColor: '#310404',
+            ambientIntensity: 0.6,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'SLOW_ORBITAL_SWEEP',
+            initialPos: new THREE.Vector3(0, 6, 24),
             targetPos: new THREE.Vector3(0, 0, 0),
             fov: 48,
           },
           proceduralEffects: {
-            dustDensity: 0.6,
-            starCount: 1500,
+            dustDensity: 0.8,
+            starCount: 2000,
             auroraIntensity: 0.0,
             solarFlareActivity: 1.0,
-            nebulaGlowColor: '#ea580c',
+            nebulaGlowColor: '#b91c1c',
             cloudMotionSpeed: 0.003,
             atmosphericShimmer: true,
           },
           smartPlacementHUD: { preferredPosition: 'top-right' },
         };
 
+      case 'MARS_RADIATION':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🛡️ Mars Magnetic Shield & Radiation',
+          environmentType: 'MARS_RADIATION',
+          primarySubject: 'MARS_RADIATION',
+          supportingBodies: ['Mars', 'CosmicRadiationParticles', 'EarthShieldComparison'],
+          lighting: {
+            sunColor: '#ffedd5',
+            sunIntensity: 3.2,
+            sunPosition: new THREE.Vector3(-40, 10, 20),
+            ambientColor: '#2a0c04',
+            ambientIntensity: 0.45,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 7, 22),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 45,
+          },
+          proceduralEffects: {
+            dustDensity: 0.8,
+            starCount: 3000,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.6,
+            nebulaGlowColor: '#ef4444',
+            cloudMotionSpeed: 0.0003,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
+      case 'STAR_TEMPERATURE':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '⭐ Star Color & Temperature Comparison',
+          environmentType: 'STAR_TEMPERATURE',
+          primarySubject: 'STAR_TEMPERATURE',
+          supportingBodies: ['BlueGiantStar', 'YellowSunComparison', 'HeatShimmer'],
+          lighting: {
+            sunColor: '#38bdf8',
+            sunIntensity: 5.0,
+            sunPosition: new THREE.Vector3(-15, 0, 0),
+            ambientColor: '#030712',
+            ambientIntensity: 0.4,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'WIDE_ESTABLISHING',
+            initialPos: new THREE.Vector3(0, 6, 26),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 46,
+          },
+          proceduralEffects: {
+            dustDensity: 0.5,
+            starCount: 5000,
+            auroraIntensity: 0.3,
+            solarFlareActivity: 0.7,
+            nebulaGlowColor: '#0284c7',
+            cloudMotionSpeed: 0.0005,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-right' },
+        };
+
+      case 'OLYMPUS_MONS':
+        return {
+          id: String(input.id),
+          topicName: input.topic || '🌋 Olympus Mons Volcanic Peak',
+          environmentType: 'OLYMPUS_MONS',
+          primarySubject: 'OLYMPUS_MONS',
+          supportingBodies: ['MarsSurface', 'OlympusMonsVolcano', 'EverestComparisonHologram'],
+          lighting: {
+            sunColor: '#ffedd5',
+            sunIntensity: 3.2,
+            sunPosition: new THREE.Vector3(45, 15, 20),
+            ambientColor: '#2a0c04',
+            ambientIntensity: 0.5,
+            shadowConeEnabled: false,
+          },
+          cameraConfig: {
+            style: 'CLOSE_INSPECTION',
+            initialPos: new THREE.Vector3(0, 5, 18),
+            targetPos: new THREE.Vector3(0, 0, 0),
+            fov: 42,
+          },
+          proceduralEffects: {
+            dustDensity: 0.8,
+            starCount: 2500,
+            auroraIntensity: 0.0,
+            solarFlareActivity: 0.1,
+            nebulaGlowColor: '#b91c1c',
+            cloudMotionSpeed: 0.0002,
+            atmosphericShimmer: true,
+          },
+          smartPlacementHUD: { preferredPosition: 'top-left' },
+        };
+
       default:
         return {
           id: String(input.id),
-          topicName: input.topic || 'Cosmic Deep Space',
+          topicName: input.topic || 'Cosmic Space Explorer',
           environmentType: 'DEEP_SPACE',
-          primarySubject: 'EARTH',
+          primarySubject: 'SUNLIGHT_JOURNEY',
           supportingBodies: ['Earth', 'Sun', 'Stars', 'SpaceDust'],
           lighting: {
             sunColor: '#ffffff',
-            sunIntensity: 3.0,
-            sunPosition: new THREE.Vector3(40, 10, 20),
+            sunIntensity: 3.5,
+            sunPosition: new THREE.Vector3(30, 10, 20),
             ambientColor: '#0a0e1a',
-            ambientIntensity: 0.3,
+            ambientIntensity: 0.35,
             shadowConeEnabled: true,
           },
           cameraConfig: {
             style: 'WIDE_ESTABLISHING',
-            initialPos: new THREE.Vector3(0, 15, 32),
+            initialPos: new THREE.Vector3(0, 12, 28),
             targetPos: new THREE.Vector3(0, 0, 0),
             fov: 45,
           },
@@ -256,7 +679,7 @@ export class AISceneDirector {
             dustDensity: 0.4,
             starCount: 4000,
             auroraIntensity: 0.3,
-            solarFlareActivity: 0.1,
+            solarFlareActivity: 0.2,
             nebulaGlowColor: '#4f46e5',
             cloudMotionSpeed: 0.0003,
             atmosphericShimmer: true,

@@ -12,11 +12,13 @@
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
+    "@react-three/postprocessing": "^3.0.4",
     "@splinetool/react-spline": "^4.1.0",
     "@splinetool/runtime": "^1.12.98",
     "@tailwindcss/vite": "^4.3.3",
     "@types/three": "^0.185.1",
     "autoprefixer": "^10.5.4",
+    "firebase": "^12.16.0",
     "framer-motion": "^12.42.2",
     "gsap": "^3.15.0",
     "lottie-react": "^2.4.1",

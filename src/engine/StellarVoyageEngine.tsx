@@ -4,11 +4,11 @@ import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { TimelineEngine } from './TimelineEngine';
 import { aiSceneDirector } from './director/AISceneDirector';
-import { AIDirectedEnvironment } from '../graphics/environment/AIDirectedEnvironment';
-import { createISSTimeline } from '../missions/ISSMission/ISSTimeline';
-import { OrbitCounterHUD } from '../overlay/OrbitCounterHUD';
-import { EngineControls } from '../overlay/EngineControls';
-import type { ISSTimelineState } from '../missions/ISSMission/ISSTimeline';
+import { AIDirectedEnvironment } from '../shared/graphics/environment/AIDirectedEnvironment';
+import { createISSTimeline } from '../groups/group-a/missions/mission-1-stellar-voyage/visualizations/iss/ISSTimeline';
+import { OrbitCounterHUD } from '../frontend/overlay/OrbitCounterHUD';
+import { EngineControls } from '../frontend/overlay/EngineControls';
+import type { ISSTimelineState } from '../groups/group-a/missions/mission-1-stellar-voyage/visualizations/iss/ISSTimeline';
 import { FaTimes, FaInfoCircle, FaLightbulb, FaRedo } from 'react-icons/fa';
 
 interface Props {
@@ -52,7 +52,7 @@ export const StellarVoyageEngine: React.FC<Props> = ({
 
   useEffect(() => {
     if (vizKey === 'iss-orbit') {
-      createISSTimeline(timelineEngine, (newState) => {
+      createISSTimeline(timelineEngine, (newState: ISSTimelineState) => {
         setIssState(newState);
       });
     }

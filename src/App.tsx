@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { useGameStore } from './store/gameStore';
-import type { GamePhase } from './store/gameStore';
-import LandingPage from './pages/LandingPage';
-import MissionLibrary from './pages/MissionLibrary';
-import ModuleOverview from './pages/ModuleOverview';
-import IntroductionPage from './pages/IntroductionPage';
-import QuizChallenge from './pages/QuizChallenge';
-import TruthOrBluff from './pages/TruthOrBluff';
-import MissionAccomplished from './pages/MissionAccomplished';
-import SpaceshipDoorTransition from './components/SpaceshipDoorTransition';
+import { useGameStore } from './shared/store/gameStore';
+import type { GamePhase } from './shared/store/gameStore';
+import LandingPage from './frontend/pages/LandingPage';
+import MissionLibrary from './frontend/pages/MissionLibrary';
+import ModuleOverview from './frontend/pages/ModuleOverview';
+import IntroductionPage from './frontend/pages/IntroductionPage';
+import QuizChallenge from './frontend/pages/QuizChallenge';
+import TruthOrBluff from './frontend/pages/TruthOrBluff';
+import MissionAccomplished from './frontend/pages/MissionAccomplished';
+import MissionPlaceholder from './frontend/pages/MissionPlaceholder';
+import SpaceshipDoorTransition from './frontend/components/SpaceshipDoorTransition';
 import './index.css';
+
+import { missionRegistry } from './engine/MissionRegistry';
 
 const App: React.FC = () => {
   const { phase } = useGameStore();
@@ -44,15 +47,28 @@ const App: React.FC = () => {
   };
 
   const renderPage = () => {
+    const activePkg = missionRegistry.getActiveMission();
+    const Entry = activePkg?.EntryComponent;
+
     switch (activePhase) {
-      case 'landing':          return <LandingPage />;
-      case 'mission-library':  return <MissionLibrary />;
-      case 'module-overview':  return <ModuleOverview />;
-      case 'introduction':     return <IntroductionPage />;
-      case 'quiz':             return <QuizChallenge />;
-      case 'truth-or-bluff':   return <TruthOrBluff />;
+      case 'landing':              return <LandingPage />;
+      case 'mission-library':      return <MissionLibrary />;
+      case 'module-overview':      return <ModuleOverview />;
+      case 'introduction':
+      case 'quiz':
+      case 'truth-or-bluff':
+      case 'mission-accomplished':
+        if (Entry) return <Entry />;
+        break;
+      case 'mission-placeholder':  return <MissionPlaceholder />;
+    }
+
+    switch (activePhase) {
+      case 'introduction':         return <IntroductionPage />;
+      case 'quiz':                 return <QuizChallenge />;
+      case 'truth-or-bluff':       return <TruthOrBluff />;
       case 'mission-accomplished': return <MissionAccomplished />;
-      default:                 return <LandingPage />;
+      default:                     return <LandingPage />;
     }
   };
 
