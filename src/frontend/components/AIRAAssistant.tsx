@@ -47,9 +47,15 @@ interface AIRAProps {
   size?: 'sm' | 'md' | 'lg';
   showBubble?: boolean;
   className?: string;
+  position?: 'bottom-left' | 'bottom-right' | 'bottom-center';
 }
 
-const AIRAAssistant: React.FC<AIRAProps> = ({ size = 'md', showBubble = true }) => {
+const AIRAAssistant: React.FC<AIRAProps> = ({
+  size = 'md',
+  showBubble = true,
+  className = '',
+  position = 'bottom-right',
+}) => {
   const { showAIRAMessage, airaMessage, airaMode, setAIRAMessage, hideAIRA } = useGameStore();
   const [displayText, setDisplayText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -122,8 +128,37 @@ const AIRAAssistant: React.FC<AIRAProps> = ({ size = 'md', showBubble = true }) 
 
   const eyeOffX = lookDir * 2.5;
 
+  const posClasses = {
+    'bottom-left': 'bottom-24 left-6 md:left-8 items-start',
+    'bottom-right': 'bottom-24 right-6 items-end',
+    'bottom-center': 'bottom-24 left-1/2 -translate-x-1/2 items-center',
+  };
+
+  const bubbleRadius =
+    position === 'bottom-left'
+      ? '20px 20px 20px 4px'
+      : position === 'bottom-center'
+        ? '20px'
+        : '20px 20px 4px 20px';
+
+  const tailStyle: React.CSSProperties = {
+    position: 'absolute',
+    bottom: -7,
+    ...(position === 'bottom-left'
+      ? { left: 26 }
+      : position === 'bottom-center'
+        ? { left: 'calc(50% - 7px)' }
+        : { right: 26 }),
+    width: 14,
+    height: 14,
+    background: 'rgba(255, 255, 255, 0.95)',
+    borderRight: '1px solid rgba(0, 212, 255, 0.4)',
+    borderBottom: '1px solid rgba(0, 212, 255, 0.4)',
+    transform: 'rotate(45deg)',
+  };
+
   return (
-    <div className="fixed bottom-5 right-5 z-[100] flex flex-col items-end pointer-events-auto no-select">
+    <div className={`fixed ${posClasses[position]} z-[100] flex flex-col pointer-events-auto no-select ${className}`}>
       {/* Light-colored Speech Popup Bubble (Appears directly above AIRA) */}
       <AnimatePresence>
         {showBubble && showAIRAMessage && (
@@ -135,7 +170,7 @@ const AIRAAssistant: React.FC<AIRAProps> = ({ size = 'md', showBubble = true }) 
               backdropFilter: 'blur(16px)',
               WebkitBackdropFilter: 'blur(16px)',
               border: '1px solid rgba(0, 212, 255, 0.4)',
-              borderRadius: '20px 20px 4px 20px',
+              borderRadius: bubbleRadius,
               padding: '14px 16px',
               boxShadow: '0 10px 30px rgba(0, 212, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.1)',
               marginBottom: 12,
@@ -167,19 +202,7 @@ const AIRAAssistant: React.FC<AIRAProps> = ({ size = 'md', showBubble = true }) 
             </p>
 
             {/* Pointer Tail pointing down to AIRA */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: -7,
-                right: 26,
-                width: 14,
-                height: 14,
-                background: 'rgba(255, 255, 255, 0.95)',
-                borderRight: '1px solid rgba(0, 212, 255, 0.4)',
-                borderBottom: '1px solid rgba(0, 212, 255, 0.4)',
-                transform: 'rotate(45deg)',
-              }}
-            />
+            <div style={tailStyle} />
           </motion.div>
         )}
       </AnimatePresence>

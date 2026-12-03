@@ -73,13 +73,16 @@ class GroupPathwayManager {
     this.activeGroupId = 'group-a';
 
     try {
-      localStorage.removeItem('stellar_active_group_id_v2');
-      localStorage.removeItem('stellar_group_pathway_progress_v1');
-      localStorage.removeItem('stellar_voyage_progress_v1');
-      Object.keys(GROUPS_CATALOG).forEach((gid) => {
-        localStorage.removeItem(this.getGroupStorageKey(gid));
-      });
-      console.log('📌 [DEBUG LOG] All group pathway progress reset successfully.');
+      // Clear every stellar_ key from localStorage to ensure all slide progress & missions reset from scratch
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('stellar_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
+      console.log('📌 [DEBUG LOG] All group pathway & mission progress reset successfully.');
     } catch (e) {
       console.warn('Failed to clear group pathway storage:', e);
     }
@@ -156,15 +159,23 @@ class GroupPathwayManager {
    * 1. Stellar Voyage (index 0) is ALWAYS unlocked for every group by default.
    * 2. Mission N (index N > 0) is unlocked if Mission N-1 is completed in THIS group
    *    or if specified as nextMissionId by a completed mission.
+   *
+   * NOTE: Sequential unlock rule is currently DISABLED for Group C as requested.
+   * Set DISABLE_GROUP_C_SEQUENTIAL_UNLOCK to false to re-enable.
    */
   public getGroupMissionConfigs(groupId: string = this.activeGroupId): MissionConfig[] {
     const groupDef = GROUPS_CATALOG[groupId] || GROUPS_CATALOG['group-a'];
     const missions = groupDef.missions;
 
+    // Set to false when requested to re-enable sequential unlocking for Group C
+    const DISABLE_GROUP_C_SEQUENTIAL_UNLOCK = true;
+
     return missions.map((pkg, index) => {
       let isUnlocked = false;
 
-      if (index === 0) {
+      if (groupId === 'group-c' && DISABLE_GROUP_C_SEQUENTIAL_UNLOCK) {
+        isUnlocked = true;
+      } else if (index === 0) {
         // Foundation mission (Stellar Voyage) is always unlocked
         isUnlocked = true;
       } else {

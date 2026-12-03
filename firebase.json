@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "aira-stellarx",
     "public": "dist",
     "ignore": [
       "firebase.json",

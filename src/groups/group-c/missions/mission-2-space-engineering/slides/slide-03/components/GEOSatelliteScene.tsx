@@ -5,8 +5,6 @@ import { geoSignalVertexShader, geoSignalFragmentShader } from '../scene';
 
 export function GEOSatelliteScene() {
   const satRef = useRef<THREE.Group>(null);
-  const beamMatRef1 = useRef<THREE.ShaderMaterial>(null);
-  const beamMatRef2 = useRef<THREE.ShaderMaterial>(null);
 
   // Positions
   const earthUserPos = useMemo(() => new THREE.Vector3(-2.2, 2.5, 2.5), []);
@@ -53,6 +51,15 @@ export function GEOSatelliteScene() {
         blending: THREE.AdditiveBlending,
       }),
     []
+  );
+
+  const userToSatLine = useMemo(
+    () => new THREE.Line(userToSatGeo, beamMat1),
+    [userToSatGeo, beamMat1]
+  );
+  const satToStationLine = useMemo(
+    () => new THREE.Line(satToStationGeo, beamMat2),
+    [satToStationGeo, beamMat2]
   );
 
   useFrame((state) => {
@@ -111,15 +118,13 @@ export function GEOSatelliteScene() {
         </mesh>
       </group>
 
-      {/* Upward signal beam */}
-      <line geometry={userToSatGeo}>
-        <primitive object={beamMat1} ref={beamMatRef1} attach="material" />
-      </line>
-
-      {/* Downward signal beam */}
-      <line geometry={satToStationGeo}>
-        <primitive object={beamMat2} ref={beamMatRef2} attach="material" />
-      </line>
+      {/* Signal beams.
+          NOTE: never use <line> in R3F — React resolves it to the SVG <line>
+          element, not THREE.Line, which throws inside the reconciler and takes
+          the whole scene down. Build the Line object and mount it via
+          <primitive> instead. */}
+      <primitive object={userToSatLine} />
+      <primitive object={satToStationLine} />
     </group>
   );
 }

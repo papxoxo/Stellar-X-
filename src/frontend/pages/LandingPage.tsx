@@ -5,9 +5,6 @@ import StarFieldCanvas from '../components/StarFieldCanvas';
 import AIRAAssistant from '../components/AIRAAssistant';
 import { FaLaptopCode, FaMicrochip, FaRobot, FaGraduationCap, FaSchool, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaGlobe, FaRocket, FaBrain, FaDraftingCompass, FaCubes, FaClipboardCheck, FaChartLine, FaChalkboardTeacher, FaRegLightbulb } from 'react-icons/fa';
 
-// Dev Configuration Flag: Set DEV_MODE = true for developer reset utilities
-const DEV_MODE = true;
-
 const LandingPage: React.FC = () => {
   const { setPhase, setAIRAMessage, resetAllStudentProgress } = useGameStore();
   const [showResetModal, setShowResetModal] = React.useState(false);
@@ -65,21 +62,13 @@ const LandingPage: React.FC = () => {
           <button onClick={() => scrollToSection('contact')} className="hover:text-cyan-400 transition-colors">Contact</button>
         </div>
 
-        {DEV_MODE ? (
-          <button
-            onClick={() => setShowResetModal(true)}
-            className="text-xs py-2 px-5 font-orbitron font-bold flex items-center gap-2 rounded-xl border border-pink-500/60 bg-gradient-to-r from-pink-950/80 via-slate-900 to-cyan-950/80 text-cyan-300 shadow-[0_0_20px_rgba(236,72,153,0.3)] hover:scale-105 hover:border-pink-400 transition-all cursor-pointer"
-          >
-            <span className="text-sm">🔄</span> RESET PROGRESS
-          </button>
-        ) : (
-          <button
-            onClick={handleBeginMission}
-            className="btn-primary text-sm py-2.5 px-6 font-orbitron font-bold flex items-center gap-2 shadow-lg shadow-cyan-500/25 hover:scale-105 transition-transform"
-          >
-            🚀 Begin Mission
-          </button>
-        )}
+        <button
+          onClick={() => setShowResetModal(true)}
+          className="text-xs py-2.5 px-5 font-orbitron font-bold flex items-center gap-2 rounded-xl border border-pink-500/60 bg-gradient-to-r from-pink-950/80 via-slate-900 to-cyan-950/80 text-pink-300 shadow-[0_0_20px_rgba(236,72,153,0.3)] hover:scale-105 hover:border-pink-400 transition-all cursor-pointer"
+          title="Reset all saved mission progress to start from scratch"
+        >
+          <span className="text-sm">🔄</span> RESET PROGRESS
+        </button>
       </motion.nav>
 
       {/* ============================================================ */}

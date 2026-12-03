@@ -1,5 +1,4 @@
-import { useRef, useMemo } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useMemo } from 'react';
 import * as THREE from 'three';
 
 interface RedundancyProps {
@@ -19,6 +18,19 @@ export function RedundancyRerouteScene({ failed }: RedundancyProps) {
   // Backup Path (A -> Backup -> C)
   const backupGeo1 = useMemo(() => new THREE.BufferGeometry().setFromPoints([nodeA, backupNode]), [nodeA, backupNode]);
   const backupGeo2 = useMemo(() => new THREE.BufferGeometry().setFromPoints([backupNode, nodeC]), [backupNode, nodeC]);
+
+  const matPrimary = useMemo(() => new THREE.LineBasicMaterial({ color: '#00d4ff' }), []);
+  const matFailed = useMemo(
+    () => new THREE.LineBasicMaterial({ color: '#ef4444', transparent: true, opacity: 0.3 }),
+    []
+  );
+  const matBackup = useMemo(() => new THREE.LineBasicMaterial({ color: '#10b981' }), []);
+
+  const primaryLine1 = useMemo(() => new THREE.Line(primaryGeo1, matPrimary), [primaryGeo1, matPrimary]);
+  const primaryLine2 = useMemo(() => new THREE.Line(primaryGeo2, matPrimary), [primaryGeo2, matPrimary]);
+  const failedLine1 = useMemo(() => new THREE.Line(primaryGeo1, matFailed), [primaryGeo1, matFailed]);
+  const backupLine1 = useMemo(() => new THREE.Line(backupGeo1, matBackup), [backupGeo1, matBackup]);
+  const backupLine2 = useMemo(() => new THREE.Line(backupGeo2, matBackup), [backupGeo2, matBackup]);
 
   return (
     <group position={[0, 1, 0]}>
@@ -49,27 +61,17 @@ export function RedundancyRerouteScene({ failed }: RedundancyProps) {
       {/* Lines when normal */}
       {!failed && (
         <group>
-          <line geometry={primaryGeo1}>
-            <lineBasicMaterial color="#00d4ff" linewidth={2} />
-          </line>
-          <line geometry={primaryGeo2}>
-            <lineBasicMaterial color="#00d4ff" linewidth={2} />
-          </line>
+          <primitive object={primaryLine1} />
+          <primitive object={primaryLine2} />
         </group>
       )}
 
       {/* Lines when rerouted */}
       {failed && (
         <group>
-          <line geometry={primaryGeo1}>
-            <lineBasicMaterial color="#ef4444" transparent opacity={0.3} />
-          </line>
-          <line geometry={backupGeo1}>
-            <lineBasicMaterial color="#10b981" linewidth={3} />
-          </line>
-          <line geometry={backupGeo2}>
-            <lineBasicMaterial color="#10b981" linewidth={3} />
-          </line>
+          <primitive object={failedLine1} />
+          <primitive object={backupLine1} />
+          <primitive object={backupLine2} />
         </group>
       )}
     </group>

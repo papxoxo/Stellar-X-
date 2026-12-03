@@ -79,7 +79,7 @@ export const HUD: React.FC<HUDProps> = ({
   return (
     <>
       {/* Top bar */}
-      <div className="absolute top-6 left-0 right-0 flex items-start justify-between px-8 z-20 pointer-events-none">
+      <div className="absolute top-6 left-0 right-0 flex items-start justify-between pl-[160px] pr-8 z-20 pointer-events-none">
         <MissionBadge />
 
         <motion.div

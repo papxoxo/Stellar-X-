@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 export const pinPulseVertexShader = /* glsl */ `
   varying vec2 vUv;

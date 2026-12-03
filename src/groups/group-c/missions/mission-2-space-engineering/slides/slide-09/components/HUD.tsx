@@ -33,7 +33,7 @@ export const HUD: React.FC<HUDProps> = ({
   return (
     <>
       {/* Top Header */}
-      <div className="absolute top-6 left-0 right-0 flex items-start justify-between px-8 z-10 pointer-events-none">
+      <div className="absolute top-6 left-0 right-0 flex items-start justify-between pl-[160px] pr-8 z-10 pointer-events-none">
         <div
           className="flex items-center gap-2 px-3 py-1.5 rounded-xl"
           style={{

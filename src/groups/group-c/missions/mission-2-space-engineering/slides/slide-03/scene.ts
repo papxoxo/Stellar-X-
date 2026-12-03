@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 // ─── Animated Pulse Signal Beam Shader ─────────────────────────────────────────
 export const geoSignalVertexShader = /* glsl */ `

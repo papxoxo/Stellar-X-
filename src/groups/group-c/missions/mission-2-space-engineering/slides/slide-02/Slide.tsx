@@ -1,7 +1,6 @@
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing';
-import { motion } from 'framer-motion';
 import type { SlideProps } from '../../Mission';
 
 import { Earth, Atmosphere, Starfield, NebulaDust, SunLight } from './components/Environment';

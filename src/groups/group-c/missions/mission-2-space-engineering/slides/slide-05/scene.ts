@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 export const exhaustPlumeVertexShader = /* glsl */ `
   varying vec2 vUv;

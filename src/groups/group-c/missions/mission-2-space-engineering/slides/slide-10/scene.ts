@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 export const sunriseVertexShader = /* glsl */ `
   varying vec3 vNormal;

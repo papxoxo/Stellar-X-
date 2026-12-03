@@ -58,8 +58,9 @@ const CinematicLoader: React.FC = () => (
 const MissionCompleteView: React.FC<{
   onReplay: () => void;
   onEnterCodingLab: () => void;
-}> = ({ onReplay, onEnterCodingLab }) => {
-  const { setPhase, completeMission } = useGameStore();
+  onFinishToLibrary: () => void;
+}> = ({ onReplay, onEnterCodingLab, onFinishToLibrary }) => {
+  const { completeMission } = useGameStore();
   const [xpCounter, setXpCounter] = useState(0);
   const targetXP = 1000;
 
@@ -91,7 +92,7 @@ const MissionCompleteView: React.FC<{
   const handleFinishToLibrary = () => {
     audio.click();
     completeMission();
-    setPhase('mission-library');
+    onFinishToLibrary();
   };
 
   return (
@@ -234,13 +235,13 @@ const MissionCompleteView: React.FC<{
 
 // ─── Main Mission Orchestrator Component ───────────────────────────────────────
 export const Mission: React.FC = () => {
+  const { setPhase } = useGameStore();
   const {
     viewMode,
     currentSlide,
     completedSlides,
     isCompleted,
     totalSlides,
-    startMission,
     handlePrimaryAction,
     restartMission,
     nextSlide,
@@ -367,6 +368,7 @@ export const Mission: React.FC = () => {
             <MissionCompleteView
               onReplay={() => triggerDoorTransition(restartMission)}
               onEnterCodingLab={() => triggerDoorTransition(openCodingLab)}
+              onFinishToLibrary={() => triggerDoorTransition(() => setPhase('mission-library'))}
             />
           </motion.div>
         )}

@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 export const laserLinkVertexShader = /* glsl */ `
   varying vec2 vUv;

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { FaArrowLeft, FaCode, FaSatellite, FaTerminal, FaAtom } from 'react-icons/fa';
+import { FaArrowLeft, FaCode, FaSatellite, FaTerminal } from 'react-icons/fa';
 import StarFieldCanvas from '../../../../frontend/components/StarFieldCanvas';
 import AIRAAssistant from '../../../../frontend/components/AIRAAssistant';
 

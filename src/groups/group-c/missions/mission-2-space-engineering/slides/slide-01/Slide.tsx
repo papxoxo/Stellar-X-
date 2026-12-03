@@ -166,7 +166,7 @@ const Slide01: React.FC<SlideProps> = ({ onNext, onPrev, slideIndex, totalSlides
           
           {/* ── Scene Lighting ────────────────────────────────────────────── */}
           <ambientLight intensity={0.15} color="#0a1530" />
-          <hemisphereLight skyColor="#0a1a3a" groundColor="#020510" intensity={0.4} />
+          <hemisphereLight color="#0a1a3a" groundColor="#020510" intensity={0.4} />
           <directionalLight 
             position={[10, 8, 5]} 
             intensity={1.2} 

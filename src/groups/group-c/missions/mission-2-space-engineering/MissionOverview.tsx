@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { FaRocket, FaArrowRight, FaClock, FaBolt, FaSatellite, FaChartLine, FaBrain, FaBullseye, FaHistory, FaCheckCircle, FaLock, FaRedo, FaMedal } from 'react-icons/fa';
+import { FaArrowRight, FaBolt, FaSatellite, FaChartLine, FaBrain, FaBullseye, FaHistory, FaCheckCircle, FaLock, FaRedo } from 'react-icons/fa';
 import { useGameStore } from '../../../../shared/store/gameStore';
 import StarFieldCanvas from '../../../../frontend/components/StarFieldCanvas';
 import AIRAAssistant from '../../../../frontend/components/AIRAAssistant';
-import { MissionProgress } from './MissionProgress';
 
 interface MissionOverviewProps {
   onBegin: () => void;
@@ -17,7 +16,6 @@ interface MissionOverviewProps {
 }
 
 const MISSION_TITLE = 'Space Engineering';
-const MISSION_SUBTITLE = 'Why is Starlink Different from Traditional Satellite Internet?';
 const MISSION_ICON = '🛰️';
 const MISSION_XP = 1000;
 

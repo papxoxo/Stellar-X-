@@ -10,10 +10,6 @@ import {
   satelliteBeamFragmentShader,
 } from '../scene';
 
-interface VisualizerProps {
-  activeTech: number; // 0 = all, 1 = Fibre, 2 = Cellular, 3 = Satellite
-}
-
 // ─── 1. Underground Fibre Cables ──────────────────────────────────────────────
 export function FibreNetwork({ active }: { active: boolean }) {
   const materialRef = useRef<THREE.ShaderMaterial>(null);
@@ -65,12 +61,16 @@ export function FibreNetwork({ active }: { active: boolean }) {
 
   if (!active) return null;
 
+  const curveLines = useMemo(
+    () => curves.map((geo) => new THREE.Line(geo, material)),
+    [curves, material]
+  );
+
   return (
     <group>
-      {curves.map((geo, idx) => (
-        <line key={idx} geometry={geo}>
-          <primitive object={material} ref={materialRef} attach="material" />
-        </line>
+      {/* See slide-03: <line> collides with the SVG intrinsic in R3F. */}
+      {curveLines.map((l, idx) => (
+        <primitive key={idx} object={l} />
       ))}
     </group>
   );

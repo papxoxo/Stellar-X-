@@ -77,6 +77,11 @@ export function ConstellationMeshScene() {
     []
   );
 
+  const laserLines = useMemo(
+    () => laserLineGeometries.map((geo) => new THREE.Line(geo, laserMaterial)),
+    [laserLineGeometries, laserMaterial]
+  );
+
   useFrame((state) => {
     if (laserMatRef.current) laserMatRef.current.uniforms.time.value = state.clock.getElapsedTime();
   });
@@ -89,10 +94,9 @@ export function ConstellationMeshScene() {
       </points>
 
       {/* Optical Laser Links */}
-      {laserLineGeometries.map((geo, idx) => (
-        <line key={idx} geometry={geo}>
-          <primitive object={laserMaterial} ref={laserMatRef} attach="material" />
-        </line>
+      {/* See slide-03: <line> collides with the SVG intrinsic in R3F. */}
+      {laserLines.map((l, idx) => (
+        <primitive key={idx} object={l} />
       ))}
     </group>
   );

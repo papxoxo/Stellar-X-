@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 
 // ─── Fiber Optic Pulse Shader ──────────────────────────────────────────────────
 export const fiberVertexShader = /* glsl */ `
